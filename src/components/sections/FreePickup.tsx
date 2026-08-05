@@ -13,8 +13,8 @@ export function FreePickup({ locale = "en" }: { locale?: Locale }) {
         <FeatureRow
           kicker={t.kicker}
           title={t.title}
-          image="suntech-free-pickup"
-          imageAlt="Free commercial electronics collection service across Greater Montréal"
+          image="suntech-pallet-collection"
+          imageAlt="SunTech Recycle staff loading a pallet of retired computers for collection in Greater Montréal"
           reversed
         >
           <p>{t.body}</p>

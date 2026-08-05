@@ -18,8 +18,8 @@ export function ChainOfCustody({ locale = "en" }: { locale?: Locale }) {
 
         <div data-reveal className="mt-10">
           <Shot
-            name="suntech-chain-of-custody"
-            alt="Secure chain of custody tracking for retired IT assets from collection to certificate"
+            name="suntech-forklift-loading"
+            alt="SunTech Recycle operator moving retired IT equipment under a documented chain of custody"
             banner
             sizes="(max-width: 1180px) 100vw, 1180px"
           />

@@ -11,6 +11,8 @@ import type { Locale } from "@/i18n/config";
 const en = {
   common: {
     skipToContent: "Skip to content",
+    siteDescription:
+      "SunTech Recycle is an R2v3 certified electronics recycler serving businesses across Greater Montréal — secure IT asset disposition, certified data destruction and responsible electronics recycling with a documented chain of custody.",
     learnMore: "Learn more",
     viewAllServices: "View all services",
     seeServiceAreas: "See service areas",
@@ -258,6 +260,10 @@ const en = {
     r2v3LinkText: "This service is delivered under our SERI R2v3 certification.",
     r2v3LinkCta: "See what R2v3 covers",
     otherServices: "Other services",
+    whereEyebrow: "Where we deliver it",
+    whereTitle: "Available across Greater Montréal and beyond",
+    whereBody:
+      "This service is delivered from our Longueuil facility with free on-site collection across Greater Montréal, and by secure trackable shipping elsewhere in Canada and the United States.",
   },
   locationsIndex: {
     metaTitle: "Service Areas — Canada & USA | SunTech Recycle",
@@ -406,35 +412,66 @@ const en = {
       "Hi SunTech,\n\nWe'd like a quote. Roughly what we need to retire:\n- Equipment / volume:\n- Location:\n- Data destruction required (yes/no):\n- Timeline:\n\nThanks,",
   },
   about: {
-    metaTitle: "About SunTech Recycle | R2v3 Certified ITAD Partner",
+    metaTitle: "About SunTech Recycle | R2v3 Certified ITAD & Electronics Recycling Partner",
     metaDescription:
-      "SunTech Recycle is an R2v3 certified electronics recycler and ITAD partner based in Greater Montréal, serving businesses across North America with secure data destruction and asset recovery.",
-    eyebrow: "About",
-    h1: "A certified partner for the full hardware lifecycle.",
+      "SunTech Recycle is an R2v3 certified electronics recycler and ITAD partner based in Longueuil, Greater Montréal — serving banks, data centres, hospitals, government and enterprise with secure data destruction and asset recovery.",
+    eyebrow: "About SunTech Recycle",
+    h1: "A certified commercial recycling partner — built for accountability.",
     intro:
-      "SunTech Recycle helps organizations retire IT and electronic assets securely, compliantly and profitably — from a single, accountable chain of custody.",
-    rolesTitle: "What we are",
+      "SunTech Recycle is an R2v3 certified electronics recycling, IT asset disposition and secure data destruction company. From our facility in Longueuil we serve banks, data centres, hospitals, government and enterprise — with a documented chain of custody on every asset.",
+    rolesEyebrow: "What we are",
+    rolesTitle: "More than a recycler",
+    rolesBody:
+      "We position differently from generic recycling or junk-removal services. We are a B2B partner for the secure, certified, value-recovering retirement of IT and electronic assets.",
     roles: [
       {
         title: "R2v3 certified recycler",
-        body: "Independently audited to the SERI R2v3 standard for secure, responsible recycling and downstream accountability.",
+        body: "Independently audited to the leading SERI R2v3 standard for responsible electronics recycling and downstream accountability.",
       },
       {
-        title: "ITAD partner",
-        body: "IT asset disposition for enterprise, government and commercial fleets — wiped, recovered and reported.",
+        title: "IT asset disposition partner",
+        body: "A single accountable partner for the full retired-hardware lifecycle, dock to certificate.",
+      },
+      {
+        title: "Corporate electronics recycling partner",
+        body: "Built for enterprise, government and commercial volumes — not residential drop-off.",
       },
       {
         title: "Secure data destruction provider",
-        body: "NIST 800-88 wiping and physical destruction with a serialized certificate for every asset.",
+        body: "NIST 800-88 wiping and physical destruction with a serialized certificate per asset.",
+      },
+      {
+        title: "E-scrap trading company",
+        body: "Commodity recovery and electronics buyback that surface residual value in retired assets.",
       },
       {
         title: "Asset recovery specialist",
-        body: "E-scrap buyback, remarketing and recovery that return value to your balance sheet.",
+        body: "Remarketing and IT asset recovery that return value to your balance sheet with clear reporting.",
       },
     ],
-    approachTitle: "How we work",
+    teamEyebrow: "Our team",
+    teamTitle: "The people who handle your hardware",
+    teamBody:
+      "Every collection, wipe and teardown is done by our own trained team at our own facility — never subcontracted to an unknown third party. That is what makes a chain of custody real rather than a promise on paper.",
+    teamBody2:
+      "Data-bearing devices are wiped or destroyed in-house, logged by serial number, and reconciled against the certificate you receive. Our technicians work to documented R2v3 procedures on every job.",
+    teamImageAlt:
+      "The SunTech Recycle team at the Longueuil electronics recycling facility",
+    wipeImageAlt:
+      "SunTech Recycle technicians performing secure data wiping and asset logging in-house",
+    approachEyebrow: "Our approach",
+    approachTitle: "Certified, documented, accountable",
     approachBody:
-      "Every engagement runs on the same principle: nothing leaves unaccounted for. We collect, sanitize or destroy, recover value, and hand you the documentation your auditors, regulators and clients expect.",
+      "When retired hardware leaves your building, the liability doesn\u2019t — unless it\u2019s handled provably. Our R2v3 certification, serialized destruction certificates and end-to-end chain of custody exist to transfer that risk off your organization and give your auditors a closed loop.",
+    approachBody2:
+      "We pair that rigor with value recovery: functional assets are remarketed and e-scrap is traded for commodity value, so responsible disposal returns money to your balance sheet instead of being pure cost.",
+    approachPoints: [
+      "Based in Longueuil — fast, free collection across Greater Montréal",
+      "Mail-in ITAD and data destruction for clients across North America",
+      "Serving regulated, high-stakes environments",
+    ],
+    approachImageAlt:
+      "SunTech Recycle certified commercial electronics recycling for enterprise and government",
   },
   certification: {
     metaTitle:
@@ -593,6 +630,46 @@ const en = {
     noData:
       "Your request has been received. A confirmation email is on its way — keep your reference number for your records.",
   },
+  contactThankYou: {
+    metaTitle: "Thank You — Message Received | SunTech Recycle",
+    metaDescription:
+      "Your message has been received. A SunTech Recycle team member will reply within one business day.",
+    eyebrow: "Message received",
+    h1: "Thank you for contacting SunTech Recycle",
+    confirm:
+      "We\u2019ve received your message and a member of our team will reply within one business day.",
+    refLabel: "Your reference number",
+    summaryTitle: "What you sent",
+    responseTitle: "What happens next",
+    responseBody:
+      "Our team reviews your enquiry and replies within one business day. If your request is time-sensitive, call us at (514) 808-4061 and we\u2019ll prioritize it. A confirmation email is on its way to you.",
+    contactTitle: "Contact us",
+    btnHome: "Return home",
+    btnAnother: "Send another message",
+    btnContact: "Request a collection",
+    noData:
+      "Your message has been received. A confirmation email is on its way \u2014 keep your reference number for your records.",
+  },
+  contactForm: {
+    title: "Send us a message",
+    intro: "Tell us what you need to retire or ask a question — we reply within one business day.",
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    company: "Company",
+    message: "Message",
+    consent: "I agree to be contacted regarding this enquiry.",
+    submit: "Send message",
+    submitting: "Sending…",
+    optional: "optional",
+    errRequired: "This field is required",
+    errEmail: "Enter a valid email address",
+    errConsent: "Please confirm you agree to be contacted",
+    errSubmit: "Something went wrong. Please try again or call us at (514) 808-4061.",
+    successTitle: "Message sent",
+    successBody: "Thanks — we’ve received your message and will reply within one business day.",
+    successRef: "Reference",
+  },
 } satisfies Record<string, unknown>;
 
 type Dict = typeof en;
@@ -608,6 +685,8 @@ type DeepPartial<T> = {
 const fr: DeepPartial<Dict> = {
   common: {
     skipToContent: "Aller au contenu",
+    siteDescription:
+      "SunTech Recycle est un recycleur d’électronique certifié R2v3 au service des entreprises du Grand Montréal — disposition sécurisée des actifs TI, destruction certifiée des données et recyclage responsable avec chaîne de possession documentée.",
     learnMore: "En savoir plus",
     viewAllServices: "Voir tous les services",
     seeServiceAreas: "Voir les zones desservies",
@@ -855,6 +934,10 @@ const fr: DeepPartial<Dict> = {
     r2v3LinkText: "Ce service est offert sous notre certification SERI R2v3.",
     r2v3LinkCta: "Voir ce que couvre R2v3",
     otherServices: "Autres services",
+    whereEyebrow: "Où nous l’offrons",
+    whereTitle: "Offert dans le Grand Montréal et au-delà",
+    whereBody:
+      "Ce service est assuré depuis notre installation de Longueuil, avec collecte sur place gratuite dans le Grand Montréal, et par expédition sécurisée et traçable ailleurs au Canada et aux États-Unis.",
   },
   locationsIndex: {
     metaTitle: "Zones desservies — Canada et États-Unis | SunTech Recycle",
@@ -1007,35 +1090,66 @@ const fr: DeepPartial<Dict> = {
       "Bonjour SunTech,\n\nNous aimerions une soumission. Approximativement ce que nous devons retirer :\n- Équipement / volume :\n- Emplacement :\n- Destruction des données requise (oui/non) :\n- Échéancier :\n\nMerci,",
   },
   about: {
-    metaTitle: "À propos de SunTech Recycle | Partenaire ITAD certifié R2v3",
+    metaTitle: "\u00c0 propos de SunTech Recycle | Partenaire ITAD et recyclage certifi\u00e9 R2v3",
     metaDescription:
-      "SunTech Recycle est un recycleur d’électronique certifié R2v3 et un partenaire ITAD établi dans le Grand Montréal, au service des entreprises partout en Amérique du Nord avec destruction sécurisée des données et récupération d’actifs.",
-    eyebrow: "À propos",
-    h1: "Un partenaire certifié pour tout le cycle de vie du matériel.",
+      "SunTech Recycle est un recycleur d\u2019\u00e9lectronique certifi\u00e9 R2v3 et un partenaire ITAD \u00e9tabli \u00e0 Longueuil, dans le Grand Montr\u00e9al — au service des banques, centres de donn\u00e9es, h\u00f4pitaux, gouvernements et grandes entreprises.",
+    eyebrow: "\u00c0 propos de SunTech Recycle",
+    h1: "Un partenaire de recyclage commercial certifi\u00e9 — con\u00e7u pour la responsabilit\u00e9.",
     intro:
-      "SunTech Recycle aide les organisations à retirer leurs actifs TI et électroniques de façon sécuritaire, conforme et rentable — à partir d’une seule chaîne de possession responsable.",
-    rolesTitle: "Ce que nous sommes",
+      "SunTech Recycle est une entreprise certifi\u00e9e R2v3 sp\u00e9cialis\u00e9e en recyclage d\u2019\u00e9lectronique, en disposition des actifs TI et en destruction s\u00e9curis\u00e9e des donn\u00e9es. Depuis notre installation de Longueuil, nous servons banques, centres de donn\u00e9es, h\u00f4pitaux, gouvernements et grandes entreprises — avec une cha\u00eene de possession document\u00e9e pour chaque actif.",
+    rolesEyebrow: "Ce que nous sommes",
+    rolesTitle: "Bien plus qu\u2019un recycleur",
+    rolesBody:
+      "Nous nous distinguons des services g\u00e9n\u00e9riques de recyclage ou de d\u00e9barras. Nous sommes un partenaire B2B pour le retrait s\u00e9curis\u00e9, certifi\u00e9 et rentable des actifs TI et \u00e9lectroniques.",
     roles: [
       {
-        title: "Recycleur certifié R2v3",
-        body: "Audité de façon indépendante selon la norme SERI R2v3 pour un recyclage responsable et une traçabilité en aval.",
+        title: "Recycleur certifi\u00e9 R2v3",
+        body: "Audit\u00e9 de fa\u00e7on ind\u00e9pendante selon la norme SERI R2v3 pour un recyclage responsable et une tra\u00e7abilit\u00e9 en aval.",
       },
       {
-        title: "Partenaire ITAD",
-        body: "Disposition des actifs TI pour les parcs d’entreprise, gouvernementaux et commerciaux — effacés, récupérés et documentés.",
+        title: "Partenaire en disposition des actifs TI",
+        body: "Un seul partenaire responsable pour tout le cycle de vie du mat\u00e9riel retir\u00e9, du quai jusqu\u2019au certificat.",
       },
       {
-        title: "Fournisseur de destruction sécurisée des données",
-        body: "Effacement NIST 800-88 et destruction physique avec un certificat sérialisé pour chaque actif.",
+        title: "Partenaire en recyclage informatique d\u2019entreprise",
+        body: "Con\u00e7u pour les volumes d\u2019entreprise, gouvernementaux et commerciaux — pas pour le d\u00e9p\u00f4t r\u00e9sidentiel.",
       },
       {
-        title: "Spécialiste de la récupération d’actifs",
-        body: "Rachat de rebuts électroniques, remise en marché et récupération qui renvoient de la valeur à votre bilan.",
+        title: "Fournisseur de destruction s\u00e9curis\u00e9e des donn\u00e9es",
+        body: "Effacement NIST 800-88 et destruction physique avec un certificat s\u00e9rialis\u00e9 par actif.",
+      },
+      {
+        title: "Entreprise de n\u00e9goce de rebuts \u00e9lectroniques",
+        body: "R\u00e9cup\u00e9ration de mati\u00e8res et rachat d\u2019\u00e9lectronique qui r\u00e9v\u00e8lent la valeur r\u00e9siduelle des actifs retir\u00e9s.",
+      },
+      {
+        title: "Sp\u00e9cialiste de la r\u00e9cup\u00e9ration d\u2019actifs",
+        body: "Remise en march\u00e9 et r\u00e9cup\u00e9ration d\u2019actifs TI qui ram\u00e8nent de la valeur \u00e0 votre bilan, avec des rapports clairs.",
       },
     ],
-    approachTitle: "Comment nous travaillons",
+    teamEyebrow: "Notre \u00e9quipe",
+    teamTitle: "Les gens qui manipulent votre mat\u00e9riel",
+    teamBody:
+      "Chaque collecte, effacement et d\u00e9montage est r\u00e9alis\u00e9 par notre propre \u00e9quipe form\u00e9e, dans notre propre installation — jamais sous-trait\u00e9 \u00e0 un tiers inconnu. C\u2019est ce qui rend une cha\u00eene de possession r\u00e9elle plut\u00f4t qu\u2019une promesse sur papier.",
+    teamBody2:
+      "Les appareils contenant des donn\u00e9es sont effac\u00e9s ou d\u00e9truits sur place, consign\u00e9s par num\u00e9ro de s\u00e9rie et r\u00e9concili\u00e9s avec le certificat que vous recevez. Nos techniciens appliquent des proc\u00e9dures R2v3 document\u00e9es \u00e0 chaque mandat.",
+    teamImageAlt:
+      "L\u2019\u00e9quipe de SunTech Recycle \u00e0 l\u2019installation de recyclage d\u2019\u00e9lectronique de Longueuil",
+    wipeImageAlt:
+      "Des techniciens de SunTech Recycle effectuant l\u2019effacement s\u00e9curis\u00e9 des donn\u00e9es et la consignation des actifs sur place",
+    approachEyebrow: "Notre approche",
+    approachTitle: "Certifi\u00e9, document\u00e9, responsable",
     approachBody:
-      "Chaque mandat suit le même principe : rien ne part sans être comptabilisé. Nous collectons, effaçons ou détruisons, récupérons la valeur et vous remettons la documentation qu’attendent vos auditeurs, organismes de réglementation et clients.",
+      "Quand le mat\u00e9riel retir\u00e9 quitte vos locaux, la responsabilit\u00e9 ne dispara\u00eet pas — sauf si elle est trait\u00e9e de fa\u00e7on d\u00e9montrable. Notre certification R2v3, nos certificats de destruction s\u00e9rialis\u00e9s et notre cha\u00eene de possession de bout en bout existent pour transf\u00e9rer ce risque hors de votre organisation et donner \u00e0 vos auditeurs une boucle ferm\u00e9e.",
+    approachBody2:
+      "Nous combinons cette rigueur \u00e0 la r\u00e9cup\u00e9ration de valeur : les actifs fonctionnels sont remis en march\u00e9 et les rebuts \u00e9lectroniques sont valoris\u00e9s, afin qu\u2019une disposition responsable rapporte de l\u2019argent \u00e0 votre bilan au lieu d\u2019\u00eatre un pur co\u00fbt.",
+    approachPoints: [
+      "\u00c9tabli \u00e0 Longueuil — collecte rapide et gratuite dans le Grand Montr\u00e9al",
+      "ITAD et destruction de donn\u00e9es par envoi postal pour les clients partout en Am\u00e9rique du Nord",
+      "Au service d\u2019environnements r\u00e9glement\u00e9s et \u00e0 enjeux \u00e9lev\u00e9s",
+    ],
+    approachImageAlt:
+      "Recyclage commercial d\u2019\u00e9lectronique certifi\u00e9 par SunTech Recycle pour les entreprises et le gouvernement",
   },
   certification: {
     metaTitle:
@@ -1193,6 +1307,46 @@ const fr: DeepPartial<Dict> = {
     btnContact: "Nous contacter",
     noData:
       "Votre demande a été reçue. Un courriel de confirmation est en route — conservez votre numéro de référence.",
+  },
+  contactThankYou: {
+    metaTitle: "Merci \u2014 Message re\u00e7u | SunTech Recycle",
+    metaDescription:
+      "Votre message a \u00e9t\u00e9 re\u00e7u. Un membre de l\u2019\u00e9quipe SunTech Recycle vous r\u00e9pondra sous un jour ouvrable.",
+    eyebrow: "Message re\u00e7u",
+    h1: "Merci d\u2019avoir contact\u00e9 SunTech Recycle",
+    confirm:
+      "Nous avons bien re\u00e7u votre message et un membre de notre \u00e9quipe vous r\u00e9pondra sous un jour ouvrable.",
+    refLabel: "Votre num\u00e9ro de r\u00e9f\u00e9rence",
+    summaryTitle: "Ce que vous avez envoy\u00e9",
+    responseTitle: "Les prochaines \u00e9tapes",
+    responseBody:
+      "Notre \u00e9quipe examine votre demande et r\u00e9pond sous un jour ouvrable. Si votre demande est urgente, appelez-nous au (514) 808-4061 et nous la traiterons en priorit\u00e9. Un courriel de confirmation vous a \u00e9t\u00e9 envoy\u00e9.",
+    contactTitle: "Nous joindre",
+    btnHome: "Retour \u00e0 l\u2019accueil",
+    btnAnother: "Envoyer un autre message",
+    btnContact: "Demander une collecte",
+    noData:
+      "Votre message a \u00e9t\u00e9 re\u00e7u. Un courriel de confirmation est en route \u2014 conservez votre num\u00e9ro de r\u00e9f\u00e9rence.",
+  },
+  contactForm: {
+    title: "Envoyez-nous un message",
+    intro: "Dites-nous ce que vous devez retirer ou posez une question — nous répondons sous un jour ouvrable.",
+    name: "Nom",
+    email: "Courriel",
+    phone: "Téléphone",
+    company: "Entreprise",
+    message: "Message",
+    consent: "J’accepte d’être contacté concernant cette demande.",
+    submit: "Envoyer le message",
+    submitting: "Envoi…",
+    optional: "facultatif",
+    errRequired: "Ce champ est requis",
+    errEmail: "Entrez une adresse courriel valide",
+    errConsent: "Veuillez confirmer que vous acceptez d’être contacté",
+    errSubmit: "Une erreur est survenue. Réessayez ou appelez-nous au (514) 808-4061.",
+    successTitle: "Message envoyé",
+    successBody: "Merci — nous avons bien reçu votre message et vous répondrons sous un jour ouvrable.",
+    successRef: "Référence",
   },
 };
 

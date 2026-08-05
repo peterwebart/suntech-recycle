@@ -25,12 +25,11 @@ export async function POST(req: Request) {
 
   const reference = generateReference();
   const locale = (body as { locale?: string }).locale === "fr" ? "fr" : "en";
-  try {
-    await sendCollectionEmails(body as CollectionFormData, reference, locale);
-  } catch (err) {
-    // Never lose the lead over an email hiccup; log and still return the reference.
-    console.error("[collection] email error", err);
-  }
+  // Fire-and-forget: don't block the response on SMTP (send continues in the
+  // background on the Node server). The client gets its reference immediately.
+  void sendCollectionEmails(body as CollectionFormData, reference, locale).catch((err) =>
+    console.error("[collection] email error", err),
+  );
 
   return NextResponse.json({ ok: true, reference });
 }

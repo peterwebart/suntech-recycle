@@ -23,7 +23,7 @@ export function ESG({ locale = "en" }: { locale?: Locale }) {
           <div className="mt-6 grid grid-cols-2 gap-4">
             {t.stats.map((s) => (
               <div key={s.l} className="rounded-card border border-white/15 bg-white/[0.08] p-5">
-                <div className="font-display text-[32px] font-bold tracking-[-0.03em] text-white">{s.n}</div>
+                <div className="font-display text-[clamp(24px,7vw,32px)] font-bold tracking-[-0.03em] text-white">{s.n}</div>
                 <div className="mt-1.5 text-[13px] text-[#cfe2d4]">{s.l}</div>
               </div>
             ))}

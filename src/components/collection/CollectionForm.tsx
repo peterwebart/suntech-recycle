@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
+import { pushEvent } from "@/lib/analytics";
 import { getDictionary } from "@/i18n/dictionaries";
 import { type Locale } from "@/i18n/config";
 import {
@@ -16,6 +17,59 @@ import {
 
 const inputBase =
   "mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-green focus:ring-2 focus:ring-green/20";
+const labelCls = "block text-[13px] font-semibold text-ink";
+
+// Module-scope so the input keeps a stable identity across renders (prevents focus loss).
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  type = "text",
+  required = false,
+  autoComplete,
+  error,
+  optionalText,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  required?: boolean;
+  autoComplete?: string;
+  error?: string;
+  optionalText?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelCls}>
+        {label}
+        {required ? (
+          <span className="text-orange"> *</span>
+        ) : optionalText ? (
+          <span className="font-normal text-ink-soft"> ({optionalText})</span>
+        ) : null}
+      </label>
+      <input
+        id={id}
+        type={type}
+        autoComplete={autoComplete}
+        required={required}
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? `${id}-err` : undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputBase} ${error ? "border-red-400" : "border-line"}`}
+      />
+      {error && (
+        <p id={`${id}-err`} className="mt-1 text-[12.5px] text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
   const t = getDictionary(locale).collectionForm;
@@ -25,7 +79,8 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
-  function msg(code: FieldErrorCode): string {
+  function msg(code: FieldErrorCode | undefined): string | undefined {
+    if (!code) return undefined;
     return code === "email"
       ? t.errEmail
       : code === "phone"
@@ -45,8 +100,7 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
     const v = validateCollection(data);
     setErrors(v);
     if (Object.keys(v).length > 0) {
-      const first = Object.keys(v)[0];
-      document.getElementById(`cf-${first}`)?.focus();
+      document.getElementById(`cf-${Object.keys(v)[0]}`)?.focus();
       return;
     }
     setSubmitting(true);
@@ -59,6 +113,12 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
       });
       const json: { ok: boolean; reference?: string } = await res.json();
       if (!res.ok || !json.ok || !json.reference) throw new Error("submit");
+      pushEvent("generate_lead", {
+        form: "collection",
+        reference: json.reference,
+        locale,
+        assist: data.assist,
+      });
       try {
         sessionStorage.setItem(
           "suntech_collection",
@@ -73,52 +133,6 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
       setSubmitError(true);
       setSubmitting(false);
     }
-  }
-
-  const labelCls = "block text-[13px] font-semibold text-ink";
-  const optional = (
-    <span className="font-normal text-ink-soft"> ({t.optional})</span>
-  );
-
-  function Text({
-    name,
-    label,
-    type = "text",
-    required = false,
-    autoComplete,
-  }: {
-    name: keyof CollectionFormData;
-    label: string;
-    type?: string;
-    required?: boolean;
-    autoComplete?: string;
-  }) {
-    const err = errors[name];
-    return (
-      <div>
-        <label htmlFor={`cf-${name}`} className={labelCls}>
-          {label}
-          {required ? <span className="text-orange"> *</span> : optional}
-        </label>
-        <input
-          id={`cf-${name}`}
-          name={name}
-          type={type}
-          autoComplete={autoComplete}
-          required={required}
-          aria-invalid={err ? "true" : undefined}
-          aria-describedby={err ? `cf-${name}-err` : undefined}
-          value={String(data[name] ?? "")}
-          onChange={(e) => set(name, e.target.value as CollectionFormData[typeof name])}
-          className={`${inputBase} ${err ? "border-red-400" : "border-line"}`}
-        />
-        {err && (
-          <p id={`cf-${name}-err`} className="mt-1 text-[12.5px] text-red-600">
-            {msg(err)}
-          </p>
-        )}
-      </div>
-    );
   }
 
   return (
@@ -138,13 +152,13 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Text name="firstName" label={t.firstName} required autoComplete="given-name" />
-        <Text name="lastName" label={t.lastName} required autoComplete="family-name" />
+        <Field id="cf-firstName" label={t.firstName} required autoComplete="given-name" value={data.firstName} error={msg(errors.firstName)} onChange={(v) => set("firstName", v)} />
+        <Field id="cf-lastName" label={t.lastName} required autoComplete="family-name" value={data.lastName} error={msg(errors.lastName)} onChange={(v) => set("lastName", v)} />
       </div>
-      <Text name="company" label={t.company} autoComplete="organization" />
+      <Field id="cf-company" label={t.company} optionalText={t.optional} autoComplete="organization" value={data.company} onChange={(v) => set("company", v)} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Text name="email" label={t.email} type="email" required autoComplete="email" />
-        <Text name="phone" label={t.phone} type="tel" required autoComplete="tel" />
+        <Field id="cf-email" label={t.email} type="email" required autoComplete="email" value={data.email} error={msg(errors.email)} onChange={(v) => set("email", v)} />
+        <Field id="cf-phone" label={t.phone} type="tel" required autoComplete="tel" value={data.phone} error={msg(errors.phone)} onChange={(v) => set("phone", v)} />
       </div>
 
       <div>
@@ -183,24 +197,24 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
         <p className="font-display text-[15px] font-semibold text-ink">{t.moreTitle}</p>
         <p className="mt-0.5 text-[13px] text-ink-soft">{t.moreHint}</p>
       </div>
-      <Text name="businessAddress" label={t.businessAddress} autoComplete="street-address" />
+      <Field id="cf-businessAddress" label={t.businessAddress} optionalText={t.optional} autoComplete="street-address" value={data.businessAddress} onChange={(v) => set("businessAddress", v)} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Text name="city" label={t.city} autoComplete="address-level2" />
-        <Text name="provinceState" label={t.provinceState} autoComplete="address-level1" />
-        <Text name="postalZip" label={t.postalZip} autoComplete="postal-code" />
+        <Field id="cf-city" label={t.city} optionalText={t.optional} autoComplete="address-level2" value={data.city} onChange={(v) => set("city", v)} />
+        <Field id="cf-provinceState" label={t.provinceState} optionalText={t.optional} autoComplete="address-level1" value={data.provinceState} onChange={(v) => set("provinceState", v)} />
+        <Field id="cf-postalZip" label={t.postalZip} optionalText={t.optional} autoComplete="postal-code" value={data.postalZip} onChange={(v) => set("postalZip", v)} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Text name="numberOfItems" label={t.numberOfItems} />
-        <Text name="estimatedPickupDate" label={t.estimatedPickupDate} type="date" />
+        <Field id="cf-numberOfItems" label={t.numberOfItems} optionalText={t.optional} value={data.numberOfItems} onChange={(v) => set("numberOfItems", v)} />
+        <Field id="cf-estimatedPickupDate" label={t.estimatedPickupDate} type="date" optionalText={t.optional} value={data.estimatedPickupDate} onChange={(v) => set("estimatedPickupDate", v)} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Text name="preferredCollectionTime" label={t.preferredCollectionTime} />
-        <Text name="typeOfEquipment" label={t.typeOfEquipment} />
+        <Field id="cf-preferredCollectionTime" label={t.preferredCollectionTime} optionalText={t.optional} value={data.preferredCollectionTime} onChange={(v) => set("preferredCollectionTime", v)} />
+        <Field id="cf-typeOfEquipment" label={t.typeOfEquipment} optionalText={t.optional} value={data.typeOfEquipment} onChange={(v) => set("typeOfEquipment", v)} />
       </div>
       <div>
         <label htmlFor="cf-comments" className={labelCls}>
           {t.comments}
-          {optional}
+          <span className="font-normal text-ink-soft"> ({t.optional})</span>
         </label>
         <textarea
           id="cf-comments"
@@ -208,7 +222,7 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
           rows={4}
           value={data.comments}
           onChange={(e) => set("comments", e.target.value)}
-          className={`${inputBase} border-line resize-y`}
+          className={`${inputBase} resize-y border-line`}
         />
       </div>
 
@@ -226,9 +240,7 @@ export function CollectionForm({ locale = "en" }: { locale?: Locale }) {
           />
           <span>{t.consent}</span>
         </label>
-        {errors.consent && (
-          <p className="mt-1 text-[12.5px] text-red-600">{msg(errors.consent)}</p>
-        )}
+        {errors.consent && <p className="mt-1 text-[12.5px] text-red-600">{msg(errors.consent)}</p>}
       </div>
 
       {submitError && (

@@ -3,6 +3,7 @@ import { site, fullAddress } from "@/data/site";
 import type { Service } from "@/data/services";
 import type { Location } from "@/data/locations";
 import { lp, locales, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? site.url
@@ -79,11 +80,13 @@ const postalAddress = {
   addressCountry: site.address.country,
 };
 
-export function organizationSchema() {
+export function organizationSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    description: getDictionary(locale).common.siteDescription,
     name: site.name,
     legalName: site.legalName,
     url: SITE_URL,
@@ -112,14 +115,22 @@ export function organizationSchema() {
       "ESG",
     ],
     sameAs: [site.social.linkedin],
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "certification",
+      name: "SERI R2v3 Certified Electronics Recycler",
+      url: "https://sustainableelectronics.org/",
+    },
   };
 }
 
-export function localBusinessSchema() {
+export function localBusinessSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "RecyclingCenter",
     "@id": `${SITE_URL}/#localbusiness`,
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
     name: site.name,
     image: absoluteUrl(DEFAULT_OG),
     url: SITE_URL,
@@ -132,6 +143,8 @@ export function localBusinessSchema() {
       latitude: site.geo.lat,
       longitude: site.geo.lng,
     },
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`,
+    currenciesAccepted: "CAD",
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -140,34 +153,57 @@ export function localBusinessSchema() {
         closes: "17:00",
       },
     ],
-    description: site.description,
+    // Geo targeting: 120 km service radius around the Longueuil facility.
+    areaServed: {
+      "@type": "GeoCircle",
+      geoMidpoint: {
+        "@type": "GeoCoordinates",
+        latitude: site.geo.lat,
+        longitude: site.geo.lng,
+      },
+      geoRadius: "120000",
+    },
+    description: getDictionary(locale).common.siteDescription,
   };
 }
 
-export function serviceSchema(service: Service) {
+/** WebSite node — declares the site and its language to search/AI crawlers. */
+export function webSiteSchema(locale: Locale = "en") {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    url: absoluteUrl(lp(locale, "/")),
+    name: site.name,
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    description: getDictionary(locale).common.siteDescription,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+export function serviceSchema(service: Service, locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name: service.name,
     serviceType: service.name,
     description: service.seo.description,
-    url: absoluteUrl(`/services/${service.slug}`),
-    provider: {
-      "@type": "Organization",
-      name: site.name,
-      url: SITE_URL,
-    },
+    url: absoluteUrl(lp(locale, `/services/${service.slug}`)),
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    provider: { "@id": `${SITE_URL}/#organization` },
     areaServed: { "@type": "AdministrativeArea", name: "Greater Montréal, Québec" },
   };
 }
 
-export function locationBusinessSchema(location: Location) {
+export function locationBusinessSchema(location: Location, locale: Locale = "en") {
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "RecyclingCenter",
     name: `${site.name} — ${location.name}`,
     image: absoluteUrl(DEFAULT_OG),
-    url: absoluteUrl(`/locations/${location.slug}`),
+    url: absoluteUrl(lp(locale, `/locations/${location.slug}`)),
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
     email: site.email,
     telephone: site.phone.tel,
     address: { ...postalAddress, addressLocality: site.address.locality },

@@ -20,7 +20,7 @@ const SIZES: Record<Size, string> = {
 };
 
 const base =
-  "group inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent font-semibold whitespace-nowrap transition-[transform,background-color,border-color,filter] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0";
+  "group inline-flex max-w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent text-center font-semibold whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,border-color,filter] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0";
 
 type CommonProps = {
   children: ReactNode;

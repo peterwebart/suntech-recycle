@@ -11,11 +11,13 @@ import { BusinessValue } from "@/components/sections/BusinessValue";
 import { CertTrustPanel } from "@/components/sections/CertTrustPanel";
 import { PageCta } from "@/components/sections/PageCta";
 import { getServices, getService } from "@/data/services";
+import { getHubCities } from "@/data/locations";
 import { getDictionary } from "@/i18n/dictionaries";
 import { lp, type Locale } from "@/i18n/config";
 
 export function ServiceDetailContent({ locale, service }: { locale: Locale; service: string }) {
   const t = getDictionary(locale);
+  const hubCities = getHubCities(locale).slice(0, 8);
   const tc = t.common;
   const s = getService(locale, service);
   if (!s) notFound();
@@ -29,7 +31,7 @@ export function ServiceDetailContent({ locale, service }: { locale: Locale; serv
 
   return (
     <>
-      <JsonLd data={[serviceSchema(s), breadcrumbSchema(crumbs)]} />
+      <JsonLd data={[serviceSchema(s, locale), breadcrumbSchema(crumbs)]} />
 
       <section className="bg-near-black py-[clamp(40px,6vw,72px)] text-white">
         <Container className="grid items-center gap-[clamp(28px,4vw,52px)] lg:grid-cols-[1.05fr_1fr]">
@@ -109,6 +111,41 @@ export function ServiceDetailContent({ locale, service }: { locale: Locale; serv
       <CertTrustPanel locale={locale} tone="light" />
 
       <BusinessValue locale={locale} />
+
+      {/* Geo interlinking: connect this service to the cities we serve. */}
+      <Section tone="paper">
+        <Container>
+          <div data-reveal className="max-w-[64ch]">
+            <Eyebrow>{t.serviceDetail.whereEyebrow}</Eyebrow>
+            <h2 className="mt-3.5 text-[clamp(22px,3vw,30px)]">{t.serviceDetail.whereTitle}</h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">
+              {t.serviceDetail.whereBody}
+            </p>
+          </div>
+          <ul className="mt-7 flex flex-wrap gap-2.5">
+            {hubCities.map((city) => (
+              <li key={city.slug}>
+                <Link
+                  href={lp(locale, `/locations/${city.slug}`)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-light px-3.5 py-2 text-[13.5px] font-medium text-ink transition-colors hover:border-green hover:text-green"
+                >
+                  <Icon name="map-pin" size={13} className="text-green" />
+                  {city.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Link
+              href={lp(locale, "/locations")}
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-green"
+            >
+              {tc.seeServiceAreas}
+              <Icon name="arrow-right" size={15} />
+            </Link>
+          </div>
+        </Container>
+      </Section>
 
       <Section tone="light">
         <Container>

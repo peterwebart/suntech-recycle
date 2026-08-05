@@ -149,6 +149,98 @@ The site is now bilingual. Architecture and remaining work:
 
 ---
 
+## French translation, translated URLs, real photography, interlinking (latest)
+
+### Two real bugs fixed
+1. **`/fr/a-propos` was rendering English.** `AboutView.tsx` had every string hardcoded in English (including a 6-item `roles` array) and never read `t.about.*` — even though a complete, correct French `about` block already existed in the dictionary. The view is now fully driven by the dictionary, and the `about` block was expanded in both languages to cover every heading, body, list and image alt on the page.
+2. **French URLs were only half-translated.** `lp()` translated the *first* path segment only, so service and place slugs stayed English (`/fr/services/electronics-recycling`). Slug translation now covers the second segment too:
+
+| English | French |
+|---|---|
+| `/services/electronics-recycling` | `/fr/services/recyclage-electronique` |
+| `/services/secure-data-destruction` | `/fr/services/destruction-securisee-de-donnees` |
+| `/services/itad` | `/fr/services/disposition-actifs-ti` |
+| `/services/data-center-decommissioning` | `/fr/services/demantelement-centre-de-donnees` |
+| `/services/metal-recycling` | `/fr/services/recyclage-de-metaux` |
+| `/locations/united-states` | `/fr/emplacements/etats-unis` |
+| `/locations/quebec-city` | `/fr/emplacements/ville-de-quebec` |
+
+City names are proper nouns and stay identical in French (Montréal, Toronto, Boston, Ahuntsic-Cartierville…) — translating them would be wrong, not more French.
+
+Because sitemap, canonicals, hreflang, breadcrumbs, schema and every internal link all route through `lp()`, they picked this up automatically. FR dynamic routes generate translated slugs via `frSubSlugs()` and resolve back to canonical English with `enSubSlug()` before hitting the data layer, so views and data stay in one slug vocabulary. All old French URLs 301/308-redirect to the new ones (specific slug rules ordered before the generic `:city` catch-all). This also fixed a latent canonical bug: `/fr/collecte/merci` previously self-reported `/fr/collecte/thank-you`.
+
+### Real photography
+Four supplied facility photos were cropped to 16:9, resized and shipped as `.jpg` + `.webp` pairs:
+- `suntech-team-warehouse` and `suntech-team-data-wiping` → new **"Our team"** section on About (with copy about work being done in-house by our own staff, which is what makes a chain of custody real).
+- `suntech-pallet-collection` → homepage **Free collection** section (replaces a generic image with an actual pallet of retired computers being loaded).
+- `suntech-forklift-loading` → homepage **Chain of custody** section.
+
+*Note:* the two team photos are only 750 px wide at source, so they are slightly soft on high-DPI screens. Send larger originals and they can be dropped in at the same paths.
+
+### Interlinking (SEO/GEO)
+Audited every direction. Already present: service → other services, city → services, city → nearby cities, country → services. **Missing: service → places.** Service detail pages now carry a *"Where we deliver it"* band linking to the eight hub cities plus the service-areas hub — this is what connects the service graph to the geo graph, and it is locale-correct (French pages link to `/fr/emplacements/…`). About also gained contextual links into data destruction, ITAD, R2v3, collection and service areas.
+
+## Thank-you pages, i18n correctness, GEO/LLM discoverability (latest)
+
+### ⚠️ Required cleanup before extracting this build
+Routes moved into locale route groups, so the **old paths must be deleted** from the repo or Next will see two files resolving to the same URL and the build will fail (a zip cannot delete files). From the repo root:
+
+```powershell
+Remove-Item -Recurse -Force src/app/layout.tsx, src/app/page.tsx, src/app/not-found.tsx, `
+  src/app/about, src/app/services, src/app/locations, src/app/collection, src/app/contact, `
+  src/app/r2v3-certification, src/app/community-impact, src/app/fr, `
+  src/views/CollectionThankYouView.tsx -ErrorAction SilentlyContinue
+```
+
+### Thank-you pages (4 total)
+| Form | English | French |
+|---|---|---|
+| Collection | `/collection/thank-you` | `/fr/collecte/merci` |
+| Contact | `/contact/thank-you` | `/fr/contact/merci` |
+
+The contact form previously showed an inline success panel — **no URL**, so it could not be tracked as a conversion. It now redirects to a real thank-you page like the collection form: reference number, submitted summary, next steps, contact details. All four are `noindex, nofollow` (conversion pages should never rank) and are excluded from the sitemap and robots crawl. One shared `ThankYouView` renders all four.
+
+### GTM conversion tracking
+Both forms push a `generate_lead` event into the dataLayer on success with `form` (`collection`/`contact`), `reference` and `locale`. In GTM create a **Custom Event** trigger on `generate_lead` — more reliable than URL-based goals (survives the redirect and works if a visitor never lands on the thank-you URL). The thank-you URLs also work as destination goals if preferred.
+
+### i18n / SEO correctness fixes
+- **`<html lang>` was hardcoded `en`** on every page — French pages declared themselves English (bad hreflang signal, screen readers read French with English phonemes). Routes now live in `(en)` / `(fr)` route groups with a root layout each, emitting `lang="en-CA"` / `lang="fr-CA"`. Shared chrome lives in `SiteBody` + `lib/gtm.ts` so nothing is duplicated. Static generation is preserved (196 pages).
+- **~82 duplicate French routes removed.** Both old and new French slugs existed (`/fr/about` *and* `/fr/a-propos`, `/fr/locations/[city]` *and* `/fr/emplacements/[city]`, …) — real duplicate-content risk. The stale trees are gone; the old URLs still 301/308-redirect to the new slugs.
+- **Skip-to-content link** is now localized.
+- **Schema is locale-aware**: `Organization`, `RecyclingCenter` (LocalBusiness), `Service` and location schemas now carry `inLanguage`, translated descriptions and locale-correct URLs (`/fr/services/itad`, `/fr/emplacements/montreal`). Added a `WebSite` node, `@id` cross-references, `hasCredential` (R2v3 → SERI), `hasMap`, `currenciesAccepted`, and geo targeting via `GeoCircle` (120 km radius around the Longueuil facility).
+- **Sitemap**: 180 URLs, every one carrying `hreflang` alternates for both locales plus `x-default`; noindex pages excluded.
+
+### GEO (AI / answer-engine visibility)
+Added **`/llms.txt`** — the emerging convention for AI assistants and answer engines. Plain-text, structured: what SunTech does, NAP, hours, R2v3 certification with the SERI link, all services in both languages, key URLs, and a facts block (data destruction standard, free-collection scope, countries served, and explicitly *not* Mexico). This is what keeps AI answers about the business accurate instead of guessed.
+
+### Responsive fixes
+- **Buttons** had `whitespace-nowrap`, so long French labels (e.g. "Découvrir notre engagement communautaire") overflowed a 320 px viewport. Now wrap below `sm` and stay on one line above it, with `max-w-full`.
+- **ESG stat numbers** were a fixed 32 px in a 2-up mobile grid; now `clamp(24px,7vw,32px)`.
+- Audited and confirmed clean: no fixed pixel widths, no oversized `min-w`, breadcrumbs wrap, footer email breaks, the desktop mega-menu's 2-column grid is `lg:`-only, all images carry explicit dimensions + `sizes`.
+
+## Email delivery + contact form (latest)
+
+**Why the collection lead didn't email:** the mailer only sends when SMTP env vars are present, and they were never set in Coolify — so the lead was captured but the email was silently skipped (logs now say `[mail:*] SMTP_HOST not set`). Setting the variables below fixes it; no code change is needed to "turn it on".
+
+**Set these in Coolify (then redeploy):**
+```
+SMTP_HOST=suntechrecycle.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=nick@suntechrecycle.com
+SMTP_PASS=<new rotated password>
+MAIL_TO=nick@suntechrecycle.com
+MAIL_FROM=nick@suntechrecycle.com
+```
+The mailbox password was shared in chat — rotate it first and use the new value. If the host presents a mismatched TLS cert and sending fails, add `SMTP_TLS_REJECT_UNAUTHORIZED=false`. If the host blocks send-from == send-to on one mailbox, set `MAIL_FROM=no-reply@suntechrecycle.com`.
+
+**Both forms now send server-side to nick@ (EN + FR):**
+- Collection form → `/api/collection` (unchanged flow: reference + admin email + customer confirmation).
+- Contact form → the contact page now has a real server-sent form (`/api/contact`) instead of a `mailto:` link. Admin email to nick@ (Reply-To = sender) + customer confirmation, honeypot, inline validation, and an inline success state with a reference.
+- The mailer auto-selects implicit TLS for port 465 and logs each send (`[mail:*] sent id=…`) so delivery is verifiable in Coolify logs.
+
+**Leads dashboard (Payload):** not yet built — Payload CMS requires a database, which isn't provisioned. See the delivery notes for the recommended approach and the one decision needed before building it.
+
 ## Community impact & certification (latest)
 
 - **Community Impact** — a new homepage section (below the services area, above the final CTA) and a dedicated **`/community-impact`** page (+ `/fr/community-impact`), bilingual and SEO-tuned, with FAQ `FAQPage` structured data for rich results. Content is grounded in the **real, documented donation to École Saint-Lawrence** (Candiac) using the team photo and the thank-you letter as proof — framed for ESG/CSR and B2B trust. *Note:* the original prompt referenced an "autism" initiative, but the supplied proof is a school donation, so the copy reflects that truthfully; no unverifiable claim is published.

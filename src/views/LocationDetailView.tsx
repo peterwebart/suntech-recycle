@@ -76,7 +76,7 @@ function CountryView({ loc, locale }: { loc: Location; locale: Locale }) {
 
   return (
     <>
-      <JsonLd data={[locationBusinessSchema(loc), breadcrumbSchema(crumbs)]} />
+      <JsonLd data={[locationBusinessSchema(loc, locale), breadcrumbSchema(crumbs)]} />
 
       <section className="bg-near-black py-[clamp(40px,6vw,72px)] text-white">
         <Container>
@@ -183,7 +183,7 @@ function CityView({ loc, locale }: { loc: Location; locale: Locale }) {
 
   return (
     <>
-      <JsonLd data={[locationBusinessSchema(loc), breadcrumbSchema(crumbs)]} />
+      <JsonLd data={[locationBusinessSchema(loc, locale), breadcrumbSchema(crumbs)]} />
 
       <section className="bg-near-black py-[clamp(40px,6vw,72px)] text-white">
         <Container>
