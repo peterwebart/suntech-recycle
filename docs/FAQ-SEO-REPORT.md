@@ -114,12 +114,12 @@ French keywords from the brief are used where they fit naturally, for example "a
 - **First admin account:** set `PAYLOAD_ADMIN_EMAIL`/`PAYLOAD_ADMIN_PASSWORD` before the first start; remove the password afterwards.
 - **Content drift:** once the admin is in use, it is the source of truth for wording; developers changing built-in copy in code will not overwrite edits already in the database (by design).
 - **Shore towns and the 12-item rule** rely on confirmations listed in section 10.
-- **GTM:** conversions are pushed to the dataLayer but GTM tags still need to be created and published (see [`GTM-TRACKING.md`](GTM-TRACKING.md)).
+- **GTM:** tags published as container version 14 on 17 December 2026 (see [`GTM-TRACKING.md`](GTM-TRACKING.md)). The GA4 key event for `collection`, GA4 custom dimensions and the Google Ads import still need the account owner's go-ahead, and one existing Google Ads call-conversion tag that fires on every page load is flagged there.
 
 ## 14. Prioritized next steps
 
 1. Merge the pull request; in Coolify add PostgreSQL and the four variables (see [`CMS.md`](CMS.md)), check Node 22+, redeploy.
-2. Create the GTM variables, triggers and tags in [`GTM-TRACKING.md`](GTM-TRACKING.md); test in Preview; publish.
+2. Finish conversion tracking (see [`GTM-TRACKING.md`](GTM-TRACKING.md)): publish the pending `site_language` correction, mark `collection` as a GA4 key event, register the custom dimensions, import `collection` and `contact` into Google Ads, and review the flagged call-conversion tag.
 3. Answer [`BUSINESS-CONFIRMATION.md`](BUSINESS-CONFIRMATION.md); publish the three withheld FAQs if confirmed; enter certificate details.
 4. Submit the sitemap in Google Search Console and Bing Webmaster Tools; request indexing of `/faqs`, the five topic pages, the guides and the shore pages.
 5. After 6–8 weeks, review Search Console queries by page and adjust primary keywords, FAQ order and answers in the admin.

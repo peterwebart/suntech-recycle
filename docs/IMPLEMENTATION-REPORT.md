@@ -11,7 +11,8 @@ pre-implementation audit is in `docs/AUDIT.md`.
 > confirmed by Suntech: **free for businesses with 12 or more items, wherever
 > Suntech collects**. See `docs/FAQ-SEO-REPORT.md` and `docs/CMS.md`. Items 5
 > and 6 in the confirmation list below are superseded by
-> `docs/BUSINESS-CONFIRMATION.md`.
+> `docs/BUSINESS-CONFIRMATION.md`. Conversion tracking is configured in GTM
+> (container version 14); see `docs/GTM-TRACKING.md`.
 
 ## At a glance
 

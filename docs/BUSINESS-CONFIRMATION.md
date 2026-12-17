@@ -42,7 +42,7 @@ For SERI R2v3, ISO 14001 and ISO 45001: certificate number, legal entity exactly
 
 ## E. Tracking and consent (for the GTM setup)
 
-- GA4 measurement ID (`G-…`) and Google Ads conversion ID/label, if used.
+- GA4 (`G-JEJLF80TXB`) and Google Ads (`AW-11412082169`) were found in the existing GTM container and are used as is. To confirm: whether Google Ads should optimize on form leads (`collection`, `contact`), and whether the call-conversion tag flagged in [`GTM-TRACKING.md`](GTM-TRACKING.md) should be paused.
 - Whether Suntech wants a cookie-consent banner (Quebec Law 25) before advertising tags are added.
 
 ## F. Never published unless supplied and approved
