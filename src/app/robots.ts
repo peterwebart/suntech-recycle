@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl, SITE_URL } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,11 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Conversion pages are noindex; keep them out of crawl budget too.
-        disallow: ["/collection/thank-you", "/contact/thank-you", "/fr/collecte/merci", "/fr/contact/merci"],
+        // Thank-you pages are noindex; the API only accepts form posts; /admin is the CMS.
+        disallow: ["/api/", "/admin", "/collection/thank-you", "/contact/thank-you", "/fr/collecte/merci", "/fr/contact/merci"],
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
-    host: SITE_URL,
   };
 }

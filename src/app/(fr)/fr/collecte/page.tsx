@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
-import { getDictionary } from "@/i18n/dictionaries";
+import { sitePageMeta } from "@/lib/pageMeta";
 import { CollectionContent } from "@/views/CollectionView";
 
-const t = getDictionary("fr");
-export const metadata: Metadata = buildMetadata({
-  title: t.collection.metaTitle,
-  description: t.collection.metaDescription,
-  path: "/collection",
-  locale: "fr",
-});
+export const revalidate = 600;
+
+export function generateMetadata(): Promise<Metadata> {
+  return sitePageMeta("collection-page", "fr", "/collection");
+}
 
 export default function Page() {
   return <CollectionContent locale="fr" />;

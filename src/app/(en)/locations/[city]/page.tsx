@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
-import { getLocation, locationSlugs } from "@/data/locations";
-import { LocationDetailContent } from "@/views/LocationDetailView";
+import { LocationContent } from "@/views/LocationView";
+import { locationMeta, sectionParams, canonicalSlug } from "@/lib/pageMeta";
+
+export const dynamicParams = false;
+export const revalidate = 600;
 
 type Params = { params: Promise<{ city: string }> };
 
 export function generateStaticParams() {
-  return locationSlugs.map((city) => ({ city }));
+  return sectionParams("locations", "en", "city");
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { city } = await params;
-  const loc = getLocation("en", city);
-  if (!loc) return {};
-  return buildMetadata({
-    title: loc.seo.title,
-    description: loc.seo.description,
-    path: `/locations/${loc.slug}`,
-    locale: "en",
-  });
+  return locationMeta("en", city);
 }
 
-export default async function LocationPage({ params }: Params) {
+export default async function Page({ params }: Params) {
   const { city } = await params;
-  return <LocationDetailContent locale="en" city={city} />;
+  return <LocationContent locale="en" slug={canonicalSlug("locations", "en", city)} />;
 }

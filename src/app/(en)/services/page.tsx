@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { ServicesIndexContent } from "@/views/ServicesIndexView";
+import { getDictionary } from "@/i18n/dictionaries";
+import { ServicesIndexContent } from "@/views/CatalogueIndexViews";
+
+export const revalidate = 600;
+
+const t = getDictionary("en").servicesIndex;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Services — Electronics Recycling, ITAD & Data Destruction | SunTech Recycle",
-  description:
-    "Certified electronics recycling, secure data destruction, IT asset disposition, data centre decommissioning and metal recovery for enterprise across Greater Montréal and Québec.",
+  title: t.metaTitle,
+  description: t.metaDescription,
   path: "/services",
   locale: "en",
 });
 
-export default function ServicesPage() {
+export default function Page() {
   return <ServicesIndexContent locale="en" />;
 }

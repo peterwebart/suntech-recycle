@@ -1,63 +1,86 @@
 import { absoluteUrl } from "@/lib/seo";
 import { site, fullAddress } from "@/data/site";
-import { getServices } from "@/data/services";
+import { SERVICES, MATERIALS, INDUSTRIES, HEADLINE_MARKETS, FAQ_HUBS_REG, GUIDES_REG, findLocation, published } from "@/content/registry";
 import { lp } from "@/i18n/config";
 
 export const dynamic = "force-static";
 
 /**
- * /llms.txt — a plain-text, structured summary for AI assistants and answer
- * engines (the emerging llms.txt convention). Keeps generative results
- * accurate: correct NAP, real certification, real service area, both locales.
+ * /llms.txt: a plain-text summary for AI assistants and answer engines.
+ * Only verified facts: name, address, phone, certifications, services, scrap
+ * purchasing and how service is delivered outside Greater Montreal.
  */
 export function GET() {
-  const en = getServices("en");
-  const fr = getServices("fr");
+  const svc = published(SERVICES);
+  const mats = published(MATERIALS);
+  const inds = published(INDUSTRIES);
+  const both = (path: string) => `${absoluteUrl(lp("en", path))} | ${absoluteUrl(lp("fr", path))}`;
 
-  const body = `# SunTech Recycle
+  const body = `# Suntech Recycle
 
-> R2v3-certified electronics recycler and IT asset disposition (ITAD) provider serving businesses, government, healthcare and financial institutions across Greater Montréal, Québec, and shipping-based service across Canada and the United States.
+> Commercial electronics recycling, IT asset disposition (ITAD), secure data destruction and electronic scrap purchasing for businesses and institutions across Canada, from a SERI R2v3, ISO 14001 and ISO 45001 certified facility in Longueuil, Quebec.
 
-- Legal name: ${site.legalName}
 - Website: ${absoluteUrl("/")}
-- Languages: English (${absoluteUrl("/")}), French (${absoluteUrl("/fr")})
-- Facility: ${fullAddress}
+- Languages: English (${absoluteUrl("/")}), Canadian French (${absoluteUrl("/fr")})
+- Facility (only location): ${fullAddress}
 - Phone: ${site.phone.display}
 - Email: ${site.email}
-- Hours: ${site.hours.map((h) => `${h.days} ${h.time}`).join("; ")}
-- Certification: SERI R2v3 Certified Electronics Recycler (https://sustainableelectronics.org/)
-- Countries served: Canada, United States
+- Hours: Monday to Friday, 8 a.m. to 5 p.m. Closed weekends.
+- Certifications: SERI R2v3 (responsible electronics recycling); ISO 14001 (environmental management) and ISO 45001 (occupational health and safety management), both certified by Amtivo.
 
-## What SunTech Recycle does
+## What Suntech Recycle does
 
-SunTech Recycle collects retired business electronics and IT assets, securely destroys the data on them, refurbishes or remarkets what still has life, and recycles the rest through certified downstream channels. Every job is covered by a documented chain of custody, and data-bearing devices receive a serialized certificate of destruction. Free on-site collection is available across Greater Montréal; secure, trackable service is available elsewhere in Canada and the United States.
+Two lines of business:
+1. Electronics recycling services: commercial collection, secure data destruction (wiping and physical destruction), IT asset disposition, data centre decommissioning, dismantling and material recovery through qualified downstream processors.
+2. Electronic scrap purchasing: motherboards, RAM, CPUs, circuit boards, expansion cards, server, networking and telecom scrap, hard drive and SSD scrap, laptop scrap, power supplies and cables. Scrap valuation depends on material type, grade, quantity, composition and current market conditions; there are no published prices. Suntech does not buy working equipment for resale.
 
-## Services (English)
+A certificate of destruction for hard drives is provided at no charge.
 
-${en.map((s) => `- ${s.name}: ${absoluteUrl(`/services/${s.slug}`)}`).join("\n")}
+## Service area
 
-## Services (French)
+- Collection is free for businesses with 12 or more items, wherever Suntech collects. Smaller lots can be dropped off in Longueuil after contacting Suntech, or shipped.
+- Greater Montreal: collection directly from the Longueuil facility.
+- Rest of Quebec: collections scheduled from Longueuil; secure shipping for smaller lots.
+- Ontario, Alberta, Saskatchewan, British Columbia: freight collection for larger volumes, secure shipping for smaller lots. No offices outside Longueuil.
+- Main markets: ${HEADLINE_MARKETS.map((s) => findLocation(s)?.label.en ?? s).join(", ")}.
 
-${fr.map((s) => `- ${s.name}: ${absoluteUrl(lp("fr", `/services/${s.slug}`))}`).join("\n")}
+## Services
+
+${svc.map((s) => `- ${s.label.en}: ${both(`/services/${s.slug}`)}`).join("\n")}
+
+## Electronic scrap we buy
+
+${mats.map((m) => `- ${m.label.en}: ${both(`/materials/${m.slug}`)}`).join("\n")}
+
+## Industries
+
+${inds.map((i) => `- ${i.label.en}: ${both(`/industries/${i.slug}`)}`).join("\n")}
+
+## Frequently asked questions
+
+${published(FAQ_HUBS_REG).map((h) => `- ${h.label.en}: ${both(`/faqs/${h.slug}`)}`).join("\n")}
+- All questions: ${both("/faqs")}
+
+FAQs on the material, service and location pages answer questions specific to that page.
+
+## Guides
+
+${published(GUIDES_REG).map((g) => `- ${g.label.en}: ${both(`/guides/${g.slug}`)}`).join("\n")}
+
+## What Suntech does not do
+
+- Does not buy working computers, servers or other equipment for resale or refurbishment.
+- Does not publish scrap prices or per-pound rates; each lot is quoted individually.
+- Batteries, CRT displays, lamps and mercury-containing devices are reviewed separately before collection and are not automatically accepted.
 
 ## Key pages
 
-- Home: ${absoluteUrl("/")} | ${absoluteUrl(lp("fr", "/"))}
-- Services: ${absoluteUrl("/services")} | ${absoluteUrl(lp("fr", "/services"))}
-- Request a collection: ${absoluteUrl("/collection")} | ${absoluteUrl(lp("fr", "/collection"))}
-- R2v3 certification: ${absoluteUrl("/r2v3-certification")} | ${absoluteUrl(lp("fr", "/r2v3-certification"))}
-- Service areas: ${absoluteUrl("/locations")} | ${absoluteUrl(lp("fr", "/locations"))}
-- About: ${absoluteUrl("/about")} | ${absoluteUrl(lp("fr", "/about"))}
-- Community impact: ${absoluteUrl("/community-impact")} | ${absoluteUrl(lp("fr", "/community-impact"))}
-- Contact: ${absoluteUrl("/contact")} | ${absoluteUrl(lp("fr", "/contact"))}
-
-## Frequently needed facts
-
-- Is SunTech certified? Yes — SERI R2v3, independently audited for secure data destruction, responsible recycling and downstream accountability.
-- How is data destroyed? Drives are wiped to NIST 800-88 standards or physically destroyed, each with a serialized certificate of destruction.
-- Is collection free? On-site collection is free for businesses across Greater Montréal. Elsewhere, secure trackable service is arranged case by case.
-- Who is served? Enterprise, government, healthcare, financial services and other organizations retiring IT equipment.
-- Does SunTech operate in Mexico? No. Operations cover Canada and the United States only.
+- Home: ${both("/")}
+- Request a collection or scrap quote: ${both("/collection")}
+- Certifications: ${both("/certifications")}
+- Service areas: ${both("/locations")}
+- About: ${both("/about")}
+- Contact: ${both("/contact")}
 
 ## Sitemap
 

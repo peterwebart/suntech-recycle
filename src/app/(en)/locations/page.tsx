@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
+import { getDictionary } from "@/i18n/dictionaries";
 import { LocationsIndexContent } from "@/views/LocationsIndexView";
 
+export const revalidate = 600;
+
+const t = getDictionary("en").locationsIndex;
+
 export const metadata: Metadata = buildMetadata({
-  title: "Service Areas — Canada & USA | SunTech Recycle",
-  description:
-    "R2v3 certified electronics recycling, secure data destruction and ITAD. Free on-site collection across Greater Montréal, plus secure service for businesses across Canada and the United States.",
+  title: t.metaTitle,
+  description: t.metaDescription,
   path: "/locations",
   locale: "en",
 });
 
-export default function LocationsPage() {
+export default function Page() {
   return <LocationsIndexContent locale="en" />;
 }

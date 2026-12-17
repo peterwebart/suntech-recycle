@@ -8,7 +8,7 @@ export type MapMarker = {
   lat: number;
   lng: number;
   label: string;
-  /** Highlighted (orange) marker — used for the SunTech facility. */
+  /** Highlighted (blue) marker, used for the Suntech facility. */
   primary?: boolean;
 };
 
@@ -74,7 +74,7 @@ export function LocationMap({
       for (const m of markers) {
         const icon = L.divIcon({
           className: "",
-          html: pin(m.primary ? "#F4A000" : "#0F6B3A"),
+          html: pin(m.primary ? "#146EBD" : "#3A6B06"),
           iconSize: [30, 40],
           iconAnchor: [15, 40],
           popupAnchor: [0, -36],
@@ -85,7 +85,7 @@ export function LocationMap({
           alt: m.label,
         })
           .addTo(map)
-          .bindPopup(`<strong>${m.label}</strong>`);
+          .bindPopup(`<strong>${m.label.replace(/[<>&]/g, "")}</strong>`);
         bounds.push([m.lat, m.lng]);
       }
 
@@ -108,7 +108,7 @@ export function LocationMap({
   return (
     <div
       ref={containerRef}
-      role="application"
+      role="region"
       aria-label={ariaLabel}
       className={`h-full w-full ${className}`}
     />
