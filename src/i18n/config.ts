@@ -1,3 +1,5 @@
+import { REGISTRY_FR_SUB } from "@/content/registry";
+
 export const locales = ["en", "fr"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
@@ -11,30 +13,22 @@ const FR_SEG: Record<string, string> = {
   about: "a-propos",
   locations: "emplacements",
   collection: "collecte",
-  "r2v3-certification": "certification-r2v3",
+  materials: "matieres",
+  industries: "secteurs",
   "community-impact": "impact-communautaire",
+  faqs: "faq",
 };
 const EN_SEG: Record<string, string> = Object.fromEntries(
   Object.entries(FR_SEG).map(([en, fr]) => [fr, en]),
 );
 
 /**
- * Second path segment, keyed by the ENGLISH first segment.
- * Place names are proper nouns and intentionally identical in French
- * (Montréal, Toronto, Boston…) — only genuinely English forms are translated.
+ * Second path segment, keyed by the ENGLISH first segment. Catalogue slugs come
+ * from the route registry; place names stay identical in French unless the
+ * English form is genuinely English (quebec-city → ville-de-quebec).
  */
 const FR_SUB: Record<string, Record<string, string>> = {
-  services: {
-    "electronics-recycling": "recyclage-electronique",
-    "secure-data-destruction": "destruction-securisee-de-donnees",
-    itad: "disposition-actifs-ti",
-    "data-center-decommissioning": "demantelement-centre-de-donnees",
-    "metal-recycling": "recyclage-de-metaux",
-  },
-  locations: {
-    "united-states": "etats-unis",
-    "quebec-city": "ville-de-quebec",
-  },
+  ...REGISTRY_FR_SUB,
   collection: { "thank-you": "merci" },
   contact: { "thank-you": "merci" },
 };

@@ -2,25 +2,23 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 
-type Variant = "primary" | "dark" | "orange" | "ghost" | "ghost-dark";
+type Variant = "primary" | "secondary" | "light" | "outline-light";
 type Size = "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-green text-white hover:bg-green-2",
-  dark: "bg-ink text-white hover:bg-black",
-  orange: "bg-orange text-ink hover:brightness-105",
-  ghost:
-    "bg-transparent text-white border-white/40 hover:border-white hover:bg-white/10",
-  "ghost-dark": "bg-transparent text-ink border-line hover:border-ink",
+  primary: "bg-green text-white border-green hover:bg-green-dark hover:border-green-dark",
+  secondary: "bg-paper text-ink border-ink/80 hover:border-ink hover:bg-surface",
+  light: "bg-white text-ink border-white hover:bg-surface",
+  "outline-light": "bg-transparent text-white border-white/60 hover:border-white hover:bg-white/10",
 };
 
 const SIZES: Record<Size, string> = {
-  md: "px-6 py-3.5 text-[15px]",
-  lg: "px-7 py-4 text-base",
+  md: "px-5 py-3 text-[15px]",
+  lg: "px-6 py-3.5 text-[16px]",
 };
 
 const base =
-  "group inline-flex max-w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent text-center font-semibold whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,border-color,filter] duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0";
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-sm border text-center font-semibold leading-snug transition-colors duration-150";
 
 type CommonProps = {
   children: ReactNode;
@@ -33,14 +31,8 @@ type CommonProps = {
 function Inner({ children, icon }: { children: ReactNode; icon?: IconName }) {
   return (
     <>
-      {children}
-      {icon && (
-        <Icon
-          name={icon}
-          size={18}
-          className="transition-transform duration-200 group-hover:translate-x-0.5"
-        />
-      )}
+      <span>{children}</span>
+      {icon && <Icon name={icon} size={18} className="shrink-0" />}
     </>
   );
 }
@@ -51,11 +43,12 @@ type ButtonLinkProps = CommonProps & {
   rel?: string;
   prefetch?: boolean;
   "aria-label"?: string;
+  /** Analytics label pushed as a cta_click event (see components/analytics). */
+  track?: string;
   onClick?: () => void;
-  onMouseEnter?: () => void;
 };
 
-/** Link-styled button. Renders a Next <Link> internally, or <a> for external/tel/mailto. */
+/** Link styled as a button. Uses Next <Link> internally, <a> for tel:/mailto:/external. */
 export function Button({
   href,
   children,
@@ -66,28 +59,29 @@ export function Button({
   target,
   rel,
   prefetch,
+  track,
+  onClick,
   ...aria
 }: ButtonLinkProps) {
   const cls = `${base} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
   const external =
-    href.startsWith("http") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("tel:");
+    href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:");
+  const data = track ? { "data-track": track } : {};
   if (external) {
     return (
-      <a href={href} target={target} rel={rel} className={cls} {...aria}>
+      <a href={href} target={target} rel={rel} className={cls} onClick={onClick} {...data} {...aria}>
         <Inner icon={icon}>{children}</Inner>
       </a>
     );
   }
   return (
-    <Link href={href} prefetch={prefetch} className={cls} {...aria}>
+    <Link href={href} prefetch={prefetch} className={cls} onClick={onClick} {...data} {...aria}>
       <Inner icon={icon}>{children}</Inner>
     </Link>
   );
 }
 
-/** Native <button> with the same styling, for client-side actions. */
+/** Native <button> with the same styling. */
 export function ButtonAction({
   children,
   variant = "primary",
@@ -96,10 +90,33 @@ export function ButtonAction({
   className = "",
   ...rest
 }: CommonProps & ButtonHTMLAttributes<HTMLButtonElement>) {
-  const cls = `${base} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  const cls = `${base} ${VARIANTS[variant]} ${SIZES[size]} disabled:cursor-not-allowed disabled:opacity-60 ${className}`;
   return (
     <button className={cls} {...rest}>
       <Inner icon={icon}>{children}</Inner>
     </button>
+  );
+}
+
+/** Inline text link with a trailing arrow. */
+export function ArrowLink({
+  href,
+  children,
+  className = "",
+  onDark = false,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+  onDark?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline ${onDark ? "text-lime" : "text-green hover:text-green-dark"} ${className}`}
+    >
+      {children}
+      <Icon name="arrow-right" size={16} className="shrink-0" />
+    </Link>
   );
 }

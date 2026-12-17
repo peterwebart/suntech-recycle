@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
 import { getDictionary } from "@/i18n/dictionaries";
-import { ThankYouContent } from "@/views/ThankYouView";
+import { ThankYouContent } from "@/views/UtilityViews";
 
-const t = getDictionary("fr");
+const t = getDictionary("fr").thankYou;
+
 export const metadata: Metadata = buildMetadata({
-  title: t.thankYou.metaTitle,
-  description: t.thankYou.metaDescription,
+  title: t.metaTitle,
+  description: t.metaDescription,
   path: "/collection/thank-you",
   locale: "fr",
   index: false,
 });
 
-export default function CollectionThankYouPageFr() {
+export default function Page() {
   return <ThankYouContent locale="fr" kind="collection" />;
 }

@@ -6,72 +6,63 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { site } from "@/data/site";
-import { getMainNav, type MainNavItem } from "@/lib/navigation";
-import { getDictionary } from "@/i18n/dictionaries";
-import {
-  lp,
-  switchLocalePath,
-  isLocale,
-  locales,
-  localeLabels,
-  type Locale,
-} from "@/i18n/config";
+import type { NavItem, NavMenu } from "@/lib/navigation";
+import { switchLocalePath, locales, localeLabels, lp, type Locale } from "@/i18n/config";
 
-const CLOSE_DELAY = 120;
+export type HeaderLabels = {
+  primary: string;
+  mobile: string;
+  openMenu: string;
+  closeMenu: string;
+  language: string;
+  homeLabel: string;
+  requestCollection: string;
+  certifiedLine: string;
+  phoneDisplay: string;
+  phoneTel: string;
+  email: string;
+};
 
-export function Header() {
+const CLOSE_DELAY = 140;
+
+export function Header({ locale, nav, labels }: { locale: Locale; nav: NavItem[]; labels: HeaderLabels }) {
   const pathname = usePathname();
-  const seg = pathname.split("/").filter(Boolean)[0];
-  const locale: Locale = seg && isLocale(seg) ? seg : "en";
-  const nav = getMainNav(locale);
-  const t = getDictionary(locale);
   const headerRef = useRef<HTMLElement>(null);
-  const menuButtons = useRef(new Map<string, HTMLButtonElement | null>());
+  const triggers = useRef(new Map<string, HTMLButtonElement | null>());
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Desktop megamenu: label of the open panel (or null).
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  // Mobile drawer open/closed.
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Mobile accordion: label of the expanded section (or null).
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const hoverOpenedAt = useRef(0);
 
-  const clearCloseTimer = useCallback(() => {
+  const clearTimer = useCallback(() => {
     if (closeTimer.current) {
       clearTimeout(closeTimer.current);
       closeTimer.current = null;
     }
   }, []);
-
-  const openPanel = useCallback(
-    (label: string) => {
-      clearCloseTimer();
-      setOpenMenu(label);
-    },
-    [clearCloseTimer],
-  );
-
   const scheduleClose = useCallback(() => {
-    clearCloseTimer();
+    clearTimer();
     closeTimer.current = setTimeout(() => setOpenMenu(null), CLOSE_DELAY);
-  }, [clearCloseTimer]);
-
+  }, [clearTimer]);
   const closeAll = useCallback(() => {
-    clearCloseTimer();
+    clearTimer();
     setOpenMenu(null);
     setMobileOpen(false);
-  }, [clearCloseTimer]);
+  }, [clearTimer]);
 
-  // Close everything on route change.
-  useEffect(() => {
-    closeAll();
+  // Close menus when the route changes (state adjusted during render, as React recommends).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpenMenu(null);
+    setMobileOpen(false);
     setOpenSection(null);
-  }, [pathname, closeAll]);
+  }
+  useEffect(() => clearTimer, [pathname, clearTimer]);
 
-  // Escape closes panels / drawer; outside click closes the desktop panel.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
@@ -79,97 +70,115 @@ export function Header() {
         setMobileOpen(false);
         hamburgerRef.current?.focus();
       } else if (openMenu) {
-        const trigger = menuButtons.current.get(openMenu);
+        const trigger = triggers.current.get(openMenu);
         setOpenMenu(null);
         trigger?.focus();
       }
     }
-    function onPointerDown(e: MouseEvent) {
-      if (!openMenu) return;
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
-      }
+    function onPointer(e: MouseEvent) {
+      if (openMenu && headerRef.current && !headerRef.current.contains(e.target as Node)) setOpenMenu(null);
     }
     document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("mousedown", onPointer);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("mousedown", onPointer);
     };
   }, [openMenu, mobileOpen]);
 
-  // Lock body scroll while the mobile drawer is open; focus the close button.
   useEffect(() => {
     if (!mobileOpen) return;
-    const { overflow } = document.body.style;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     drawerCloseRef.current?.focus();
     return () => {
-      document.body.style.overflow = overflow;
+      document.body.style.overflow = prev;
     };
   }, [mobileOpen]);
 
-  const activeItem =
-    openMenu !== null
-      ? (nav.find(
-          (i): i is Extract<MainNavItem, { kind: "menu" }> =>
-            i.kind === "menu" && i.label === openMenu,
-        ) ?? null)
-      : null;
+  const active = nav.find((i): i is NavMenu => i.kind === "menu" && i.id === openMenu) ?? null;
+
+  const langSwitch = (compact: boolean) => (
+    <div role="group" aria-label={labels.language} className="flex items-center gap-1">
+      {locales.map((l) => (
+        <Link
+          key={l}
+          href={switchLocalePath(pathname, l)}
+          hrefLang={l === "fr" ? "fr-CA" : "en-CA"}
+          lang={l === "fr" ? "fr-CA" : "en-CA"}
+          prefetch={false}
+          aria-current={l === locale ? "true" : undefined}
+          onClick={closeAll}
+          className={`rounded-sm px-2 py-1 text-[13px] font-semibold ${
+            l === locale ? "bg-ink text-white" : "text-ink-2 hover:text-green"
+          } ${compact ? "" : "border border-line px-3 py-1.5"}`}
+        >
+          {compact ? localeLabels[l].short : localeLabels[l].long}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-50 border-b border-line bg-light/85 backdrop-blur-md"
-      onMouseLeave={scheduleClose}
-    >
-      <div className="mx-auto flex h-[70px] w-full max-w-[1180px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
-        <Logo onClick={closeAll} href={lp(locale, "/")} />
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-paper" onMouseLeave={scheduleClose}>
+      {/* Utility bar (desktop) */}
+      <div className="hidden border-b border-line bg-surface lg:block">
+        <div className="mx-auto flex h-9 w-full max-w-[1200px] items-center justify-between px-10 text-[13px] text-ink-2">
+          <p>{labels.certifiedLine}</p>
+          <div className="flex items-center gap-5">
+            <a href={`tel:${labels.phoneTel}`} className="inline-flex items-center gap-1.5 hover:text-green">
+              <Icon name="phone" size={15} />
+              {labels.phoneDisplay}
+            </a>
+            <a href={`mailto:${labels.email}`} className="inline-flex items-center gap-1.5 hover:text-green">
+              <Icon name="mail" size={15} />
+              {labels.email}
+            </a>
+            {langSwitch(true)}
+          </div>
+        </div>
+      </div>
 
-        {/* ── Desktop primary nav ─────────────────────────────────────── */}
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[84px] lg:px-10">
+        <Logo href={lp(locale, "/")} label={labels.homeLabel} height={50} priority onClick={closeAll} className="inline-flex lg:hidden" />
+        <Logo href={lp(locale, "/")} label={labels.homeLabel} height={60} priority onClick={closeAll} className="hidden lg:inline-flex" />
+
+        <nav aria-label={labels.primary} className="hidden lg:block">
+          <ul className="flex items-center">
             {nav.map((item) =>
               item.kind === "menu" ? (
                 <li
-                  key={item.label}
-                  onMouseEnter={() => openPanel(item.label)}
+                  key={item.id}
+                  onMouseEnter={() => {
+                    clearTimer();
+                    if (openMenu !== item.id) hoverOpenedAt.current = Date.now();
+                    setOpenMenu(item.id);
+                  }}
                 >
                   <button
                     type="button"
                     ref={(el) => {
-                      menuButtons.current.set(item.label, el);
+                      triggers.current.set(item.id, el);
                     }}
-                    aria-haspopup="true"
-                    aria-expanded={openMenu === item.label}
-                    aria-controls={`menu-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
-                    onClick={() =>
-                      setOpenMenu((cur) =>
-                        cur === item.label ? null : item.label,
-                      )
-                    }
-                    className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors ${
-                      openMenu === item.label
-                        ? "text-green"
-                        : "text-ink-soft hover:text-green"
+                    aria-expanded={openMenu === item.id}
+                    aria-controls={`menu-${item.id}`}
+                    onClick={(e) => {
+                      // A mouse click right after hover-open keeps the panel open
+                      // instead of toggling it shut; keyboard activation toggles.
+                      if (e.detail > 0 && openMenu === item.id && Date.now() - hoverOpenedAt.current < 700) return;
+                      setOpenMenu((cur) => (cur === item.id ? null : item.id));
+                    }}
+                    className={`inline-flex items-center gap-1 px-3 py-2 text-[15px] font-medium ${
+                      openMenu === item.id ? "text-green" : "text-ink hover:text-green"
                     }`}
                   >
                     {item.label}
-                    <Icon
-                      name="chevron-down"
-                      size={15}
-                      className={`transition-transform duration-200 ${
-                        openMenu === item.label ? "rotate-180" : ""
-                      }`}
-                    />
+                    <Icon name="chevron-down" size={15} className={openMenu === item.id ? "rotate-180" : ""} />
                   </button>
                 </li>
               ) : (
-                <li key={item.label} onMouseEnter={scheduleClose}>
-                  <Link
-                    href={item.href}
-                    className="inline-block rounded-full px-3.5 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:text-green"
-                  >
+                <li key={item.id} onMouseEnter={scheduleClose}>
+                  <Link href={item.href} className="inline-block px-3 py-2 text-[15px] font-medium text-ink hover:text-green">
                     {item.label}
                   </Link>
                 </li>
@@ -178,43 +187,17 @@ export function Header() {
           </ul>
         </nav>
 
-        {/* ── Desktop right side ──────────────────────────────────────── */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <div className="flex items-center rounded-full border border-line p-0.5" role="group" aria-label="Language">
-            {locales.map((l) => (
-              <Link
-                key={l}
-                href={switchLocalePath(pathname, l)}
-                hrefLang={l}
-                prefetch={false}
-                aria-current={l === locale ? "true" : undefined}
-                onMouseEnter={scheduleClose}
-                className={`rounded-full px-2.5 py-1 text-[12.5px] font-semibold transition-colors ${
-                  l === locale ? "bg-ink text-white" : "text-ink-soft hover:text-green"
-                }`}
-              >
-                {localeLabels[l].short}
-              </Link>
-            ))}
-          </div>
-          <a
-            href={`tel:${site.phone.tel}`}
-            className="inline-flex items-center gap-2 text-[15px] font-medium text-ink-soft transition-colors hover:text-green"
-          >
-            <Icon name="phone" size={16} className="text-green" />
-            {site.phone.display}
-          </a>
-          <Button href={lp(locale, "/collection")} variant="dark" size="md" onMouseEnter={scheduleClose}>
-            {t.common.requestCollection}
+        <div className="hidden lg:block">
+          <Button href={lp(locale, "/collection")} track="header_request_collection" onClick={closeAll}>
+            {labels.requestCollection}
           </Button>
         </div>
 
-        {/* ── Mobile hamburger ────────────────────────────────────────── */}
         <button
           ref={hamburgerRef}
           type="button"
-          className="inline-flex items-center justify-center rounded-full border border-line p-2.5 text-ink transition-colors hover:border-ink lg:hidden"
-          aria-label="Open menu"
+          className="inline-flex items-center justify-center rounded-sm border border-line p-2.5 text-ink lg:hidden"
+          aria-label={labels.openMenu}
           aria-expanded={mobileOpen}
           aria-controls="mobile-drawer"
           onClick={() => setMobileOpen(true)}
@@ -223,168 +206,114 @@ export function Header() {
         </button>
       </div>
 
-      {/* ── Desktop megamenu panel ────────────────────────────────────── */}
-      {activeItem && (
+      {/* Desktop menu panel */}
+      {active && (
         <div
-          id={`menu-${activeItem.label.replace(/\s+/g, "-").toLowerCase()}`}
-          className="absolute inset-x-0 top-full hidden border-b border-line bg-paper shadow-[0_24px_48px_-28px_rgba(11,15,13,0.35)] lg:block"
-          onMouseEnter={clearCloseTimer}
+          id={`menu-${active.id}`}
+          className="absolute inset-x-0 top-full hidden border-b border-line bg-paper shadow-[0_18px_30px_-24px_rgba(31,35,40,0.35)] lg:block"
+          onMouseEnter={clearTimer}
           onMouseLeave={scheduleClose}
         >
-          <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[1.05fr_2fr] gap-8 px-5 py-8 sm:px-8 lg:px-10">
-            <Link
-              href={activeItem.featured.href}
-              onClick={closeAll}
-              className="group flex flex-col justify-between rounded-card bg-gradient-to-br from-green to-forest p-6 text-white transition-transform hover:-translate-y-0.5"
-            >
-              <div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-green-2">
-                  {activeItem.columnTitle}
-                </span>
-                <p className="mt-3 font-display text-[22px] font-semibold leading-tight">
-                  {activeItem.featured.title}
-                </p>
-                <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/80">
-                  {activeItem.featured.body}
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold text-orange">
-                {activeItem.featured.cta}
-                <Icon
-                  name="arrow-right"
-                  size={16}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </span>
-            </Link>
-
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 self-center">
-              {activeItem.items.map((entry) => (
-                <li key={entry.href}>
-                  <Link
-                    href={entry.href}
-                    onClick={closeAll}
-                    className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-light"
-                  >
-                    <span className="flex items-center gap-1.5 font-display text-[16px] font-semibold text-ink">
-                      {entry.label}
-                      <Icon
-                        name="arrow-right"
-                        size={15}
-                        className="text-green opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
-                      />
-                    </span>
-                    {entry.description && (
-                      <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">
-                        {entry.description}
-                      </span>
-                    )}
-                  </Link>
-                </li>
+          <div className="mx-auto w-full max-w-[1200px] px-10 py-8">
+            {active.intro && <p className="mb-6 max-w-[70ch] text-[15px] text-ink-2">{active.intro}</p>}
+            <div className="grid grid-cols-3 gap-x-10 gap-y-6">
+              {active.columns.map((col, i) => (
+                <div key={col.title ?? i}>
+                  {col.title && (
+                    <p className="mb-3 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted">{col.title}</p>
+                  )}
+                  <ul className="grid gap-1">
+                    {col.links.map((l) => (
+                      <li key={l.href}>
+                        <Link
+                          href={l.href}
+                          onClick={closeAll}
+                          className="block py-1.5 text-[15px] text-ink hover:text-green hover:underline hover:underline-offset-4"
+                        >
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
+            <div className="mt-6 border-t border-line pt-4">
+              <Link href={active.footer.href} onClick={closeAll} className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-green hover:underline">
+                {active.footer.label}
+                <Icon name="arrow-right" size={16} />
+              </Link>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ── Mobile drawer + overlay ───────────────────────────────────── */}
-      <div
-        className={`lg:hidden ${mobileOpen ? "" : "pointer-events-none"}`}
-        aria-hidden={!mobileOpen}
-      >
+      {/* Mobile drawer */}
+      <div className={`lg:hidden ${mobileOpen ? "" : "pointer-events-none"}`} aria-hidden={!mobileOpen}>
         <div
-          className={`fixed inset-0 z-40 bg-near-black/55 transition-opacity duration-300 ${
-            mobileOpen ? "opacity-100" : "opacity-0"
-          }`}
+          className={`fixed inset-0 z-40 bg-ink/50 transition-opacity duration-200 ${mobileOpen ? "opacity-100" : "opacity-0"}`}
           onClick={() => setMobileOpen(false)}
         />
-        <aside
+        <div
           id="mobile-drawer"
-          aria-label="Menu"
-          className={`fixed right-0 top-0 z-50 flex h-full w-[min(88vw,360px)] flex-col bg-paper shadow-2xl transition-transform duration-300 ease-out ${
+          role="dialog"
+          aria-modal="true"
+          aria-label={labels.mobile}
+          className={`fixed right-0 top-0 z-50 flex h-full w-[min(90vw,380px)] flex-col bg-paper transition-transform duration-200 ${
             mobileOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >
-          <div className="flex h-[70px] shrink-0 items-center justify-between border-b border-line px-5">
-            <Logo onClick={closeAll} href={lp(locale, "/")} />
+          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-line px-5">
+            <Logo href={lp(locale, "/")} label={labels.homeLabel} height={44} onClick={closeAll} />
             <button
               ref={drawerCloseRef}
               type="button"
-              className="inline-flex items-center justify-center rounded-full border border-line p-2 text-ink transition-colors hover:border-ink"
-              aria-label="Close menu"
+              className="inline-flex items-center justify-center rounded-sm border border-line p-2 text-ink"
+              aria-label={labels.closeMenu}
               onClick={() => setMobileOpen(false)}
             >
               <Icon name="close" size={20} />
             </button>
           </div>
-
-          <nav
-            aria-label="Mobile"
-            className="flex-1 overflow-y-auto overscroll-contain px-4 py-5"
-          >
-            <ul className="flex flex-col gap-1">
+          <nav aria-label={labels.mobile} className="flex-1 overflow-y-auto overscroll-contain px-5 py-3">
+            <ul>
               {nav.map((item) =>
                 item.kind === "menu" ? (
-                  <li key={item.label} className="border-b border-line/70 pb-1">
+                  <li key={item.id} className="border-b border-line">
                     <button
                       type="button"
-                      aria-expanded={openSection === item.label}
-                      aria-controls={`acc-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
-                      onClick={() =>
-                        setOpenSection((cur) =>
-                          cur === item.label ? null : item.label,
-                        )
-                      }
-                      className="flex w-full items-center justify-between px-2 py-3 text-left font-display text-[17px] font-semibold text-ink"
+                      aria-expanded={openSection === item.id}
+                      aria-controls={`acc-${item.id}`}
+                      onClick={() => setOpenSection((cur) => (cur === item.id ? null : item.id))}
+                      className="flex w-full items-center justify-between py-3.5 text-left text-[17px] font-semibold text-ink"
                     >
                       {item.label}
-                      <Icon
-                        name="chevron-down"
-                        size={18}
-                        className={`text-ink-soft transition-transform duration-200 ${
-                          openSection === item.label ? "rotate-180" : ""
-                        }`}
-                      />
+                      <Icon name="chevron-down" size={18} className={openSection === item.id ? "rotate-180" : ""} />
                     </button>
-                    <div
-                      id={`acc-${item.label.replace(/\s+/g, "-").toLowerCase()}`}
-                      className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                        openSection === item.label
-                          ? "grid-rows-[1fr]"
-                          : "grid-rows-[0fr]"
-                      }`}
-                    >
-                      <ul className="overflow-hidden">
-                        <li>
-                          <Link
-                            href={item.href}
-                            onClick={closeAll}
-                            className="block rounded-lg px-2 py-2 text-[14px] font-medium text-green"
-                          >
-                            {item.featured.cta}
-                          </Link>
-                        </li>
-                        {item.items.map((entry) => (
-                          <li key={entry.href}>
-                            <Link
-                              href={entry.href}
-                              onClick={closeAll}
-                              className="block rounded-lg px-2 py-2 text-[15px] text-ink-soft transition-colors hover:bg-light hover:text-ink"
-                            >
-                              {entry.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                    <div id={`acc-${item.id}`} hidden={openSection !== item.id} className="pb-3">
+                      {item.columns.map((col, i) => (
+                        <div key={col.title ?? i} className="mb-2">
+                          {col.title && <p className="pt-2 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted">{col.title}</p>}
+                          <ul>
+                            {col.links.map((l) => (
+                              <li key={l.href}>
+                                <Link href={l.href} onClick={closeAll} className="block py-2 text-[15.5px] text-ink-2 hover:text-green">
+                                  {l.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                      <Link href={item.footer.href} onClick={closeAll} className="mt-1 inline-flex items-center gap-1.5 py-2 text-[15px] font-semibold text-green">
+                        {item.footer.label}
+                        <Icon name="arrow-right" size={16} />
+                      </Link>
                     </div>
                   </li>
                 ) : (
-                  <li key={item.label} className="border-b border-line/70">
-                    <Link
-                      href={item.href}
-                      onClick={closeAll}
-                      className="block px-2 py-3 font-display text-[17px] font-semibold text-ink transition-colors hover:text-green"
-                    >
+                  <li key={item.id} className="border-b border-line">
+                    <Link href={item.href} onClick={closeAll} className="block py-3.5 text-[17px] font-semibold text-ink hover:text-green">
                       {item.label}
                     </Link>
                   </li>
@@ -392,44 +321,23 @@ export function Header() {
               )}
             </ul>
           </nav>
-
-          <div className="shrink-0 space-y-3 border-t border-line px-5 py-5">
-            <div className="flex items-center gap-2" role="group" aria-label="Language">
-              {locales.map((l) => (
-                <Link
-                  key={l}
-                  href={switchLocalePath(pathname, l)}
-                  hrefLang={l}
-                  prefetch={false}
-                  onClick={closeAll}
-                  aria-current={l === locale ? "true" : undefined}
-                  className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
-                    l === locale ? "border-ink bg-ink text-white" : "border-line text-ink-soft"
-                  }`}
-                >
-                  {localeLabels[l].long}
-                </Link>
-              ))}
+          <div className="shrink-0 space-y-4 border-t border-line px-5 py-5">
+            {langSwitch(false)}
+            <div className="grid gap-2 text-[15px]">
+              <a href={`tel:${labels.phoneTel}`} className="inline-flex items-center gap-2 font-semibold text-ink">
+                <Icon name="phone" size={17} className="text-green" />
+                {labels.phoneDisplay}
+              </a>
+              <a href={`mailto:${labels.email}`} className="inline-flex items-center gap-2 text-ink-2">
+                <Icon name="mail" size={17} className="text-green" />
+                {labels.email}
+              </a>
             </div>
-            <a
-              href={`tel:${site.phone.tel}`}
-              className="inline-flex items-center gap-2 text-[15px] font-semibold text-ink"
-            >
-              <Icon name="phone" size={16} className="text-green" />
-              {site.phone.display}
-            </a>
-            <Button
-              href={lp(locale, "/collection")}
-              variant="primary"
-              size="md"
-              icon="arrow-right"
-              className="w-full"
-              onClick={closeAll}
-            >
-              {t.common.requestCollection}
+            <Button href={lp(locale, "/collection")} track="mobile_request_collection" className="w-full" onClick={closeAll}>
+              {labels.requestCollection}
             </Button>
           </div>
-        </aside>
+        </div>
       </div>
     </header>
   );

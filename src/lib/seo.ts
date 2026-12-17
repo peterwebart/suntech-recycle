@@ -1,36 +1,35 @@
 import type { Metadata } from "next";
-import { site, fullAddress } from "@/data/site";
-import type { Service } from "@/data/services";
-import type { Location } from "@/data/locations";
+import { site } from "@/data/site";
+import { CERTIFICATIONS } from "@/content/certifications";
+import type { Faq } from "@/content/types";
 import { lp, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? site.url
-).replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? site.url).replace(/\/$/, "");
 
 export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-const DEFAULT_OG = "/images/suntech-homepage-hero.jpg";
+/** Default social image: a genuine Suntech photograph. */
+const DEFAULT_OG = { src: "/images/suntech-pallet-collection.jpg", width: 1600, height: 900 };
+const LOGO_URL = "/brand/suntech-logo.png";
 
 type BuildMetaArgs = {
   title: string;
   description: string;
-  /** Unprefixed canonical path, e.g. "/services/itad" or "/". */
+  /** Unprefixed canonical (English) path, e.g. "/services/itad" or "/". */
   path: string;
-  /** Locale of the page being rendered. */
   locale?: Locale;
-  image?: string;
-  /** Pass false for utility pages that should not be indexed. */
+  image?: { src: string; width: number; height: number };
+  /** false for utility pages that must not be indexed. */
   index?: boolean;
 };
 
 /** hreflang alternates for an unprefixed path: one entry per locale + x-default. */
-function languageAlternates(path: string): Record<string, string> {
+export function languageAlternates(path: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const l of locales) out[l] = absoluteUrl(lp(l, path));
+  for (const l of locales) out[l === "fr" ? "fr-CA" : "en-CA"] = absoluteUrl(lp(l, path));
   out["x-default"] = absoluteUrl(lp("en", path));
   return out;
 }
@@ -48,9 +47,7 @@ export function buildMetadata({
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates(path) },
-    robots: index
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+    robots: index ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       type: "website",
       url,
@@ -58,18 +55,21 @@ export function buildMetadata({
       description,
       siteName: site.name,
       locale: locale === "fr" ? "fr_CA" : "en_CA",
-      images: [{ url: absoluteUrl(image), width: 1200, height: 675, alt: title }],
+      alternateLocale: locale === "fr" ? ["en_CA"] : ["fr_CA"],
+      images: [{ url: absoluteUrl(image.src), width: image.width, height: image.height }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [absoluteUrl(image)],
+      images: [absoluteUrl(image.src)],
     },
   };
 }
 
 /* ── JSON-LD builders ───────────────────────────────────────────────────── */
+
+const lang = (locale: Locale) => (locale === "fr" ? "fr-CA" : "en-CA");
 
 const postalAddress = {
   "@type": "PostalAddress",
@@ -80,94 +80,65 @@ const postalAddress = {
   addressCountry: site.address.country,
 };
 
+/** Certifications as credentials. Only standards Suntech holds, no details invented. */
+function credentials(locale: Locale) {
+  return CERTIFICATIONS.map((c) => ({
+    "@type": "EducationalOccupationalCredential",
+    credentialCategory: "certification",
+    name: `${c.copy[locale].name}: ${c.copy[locale].subtitle}`,
+    ...(c.copy[locale].issuer ? { recognizedBy: { "@type": "Organization", name: c.copy[locale].issuer } } : {}),
+    ...(c.key === "r2v3"
+      ? { recognizedBy: { "@type": "Organization", name: "Sustainable Electronics Recycling International (SERI)" } }
+      : {}),
+  }));
+}
+
 export function organizationSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
-    description: getDictionary(locale).common.siteDescription,
     name: site.name,
-    legalName: site.legalName,
     url: SITE_URL,
-    slogan: site.tagline,
+    logo: absoluteUrl(LOGO_URL),
+    description: getDictionary(locale).common.siteDescription,
     email: site.email,
     telephone: site.phone.tel,
     address: postalAddress,
-    areaServed: [
-      "Montréal",
-      "Laval",
-      "Longueuil",
-      "Brossard",
-      "Boucherville",
-      "Saint-Hubert",
-      "Terrebonne",
-      "Pointe-Claire",
-      "Québec",
-    ],
-    knowsAbout: [
-      "IT Asset Disposition",
-      "Secure Data Destruction",
-      "Electronics Recycling",
-      "Data Centre Decommissioning",
-      "Metal Recycling",
-      "Circular Economy",
-      "ESG",
-    ],
-    sameAs: [site.social.linkedin],
-    hasCredential: {
-      "@type": "EducationalOccupationalCredential",
-      credentialCategory: "certification",
-      name: "SERI R2v3 Certified Electronics Recycler",
-      url: "https://sustainableelectronics.org/",
-    },
+    areaServed: { "@type": "Country", name: "Canada" },
+    knowsLanguage: ["en-CA", "fr-CA"],
+    hasCredential: credentials(locale),
+    ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
   };
 }
 
+/** The Longueuil facility is Suntech's only physical location. */
 export function localBusinessSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "RecyclingCenter",
-    "@id": `${SITE_URL}/#localbusiness`,
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
-    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    "@id": `${SITE_URL}/#facility`,
     name: site.name,
-    image: absoluteUrl(DEFAULT_OG),
-    url: SITE_URL,
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    url: absoluteUrl(lp(locale, "/")),
+    image: absoluteUrl(DEFAULT_OG.src),
+    logo: absoluteUrl(LOGO_URL),
     email: site.email,
     telephone: site.phone.tel,
-    priceRange: "$$",
     address: postalAddress,
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: site.geo.lat,
-      longitude: site.geo.lng,
-    },
-    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`,
-    currenciesAccepted: "CAD",
+    geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "17:00",
+        dayOfWeek: [...site.openingHours.days],
+        opens: site.openingHours.opens,
+        closes: site.openingHours.closes,
       },
     ],
-    // Geo targeting: 120 km service radius around the Longueuil facility.
-    areaServed: {
-      "@type": "GeoCircle",
-      geoMidpoint: {
-        "@type": "GeoCoordinates",
-        latitude: site.geo.lat,
-        longitude: site.geo.lng,
-      },
-      geoRadius: "120000",
-    },
     description: getDictionary(locale).common.siteDescription,
   };
 }
 
-/** WebSite node — declares the site and its language to search/AI crawlers. */
 export function webSiteSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
@@ -175,42 +146,40 @@ export function webSiteSchema(locale: Locale = "en") {
     "@id": `${SITE_URL}/#website`,
     url: absoluteUrl(lp(locale, "/")),
     name: site.name,
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
-    description: getDictionary(locale).common.siteDescription,
+    inLanguage: lang(locale),
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
 }
 
-export function serviceSchema(service: Service, locale: Locale = "en") {
+/** A service, optionally scoped to a place (used on city and province pages). */
+export function serviceSchema({
+  name,
+  description,
+  path,
+  locale,
+  areaServed,
+  serviceType,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  locale: Locale;
+  areaServed?: { type: "City" | "State" | "Country"; name: string };
+  serviceType?: string;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: service.name,
-    serviceType: service.name,
-    description: service.seo.description,
-    url: absoluteUrl(lp(locale, `/services/${service.slug}`)),
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    name,
+    serviceType: serviceType ?? name,
+    description,
+    url: absoluteUrl(lp(locale, path)),
+    inLanguage: lang(locale),
     provider: { "@id": `${SITE_URL}/#organization` },
-    areaServed: { "@type": "AdministrativeArea", name: "Greater Montréal, Québec" },
+    areaServed: areaServed
+      ? { "@type": areaServed.type, name: areaServed.name }
+      : { "@type": "Country", name: "Canada" },
   };
-}
-
-export function locationBusinessSchema(location: Location, locale: Locale = "en") {
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "RecyclingCenter",
-    name: `${site.name} — ${location.name}`,
-    image: absoluteUrl(DEFAULT_OG),
-    url: absoluteUrl(lp(locale, `/locations/${location.slug}`)),
-    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
-    parentOrganization: { "@id": `${SITE_URL}/#organization` },
-    email: site.email,
-    telephone: site.phone.tel,
-    address: { ...postalAddress, addressLocality: site.address.locality },
-    areaServed: { "@type": "City", name: `${location.name}, QC` },
-    description: location.intro,
-  };
-  return schema;
 }
 
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
@@ -226,4 +195,59 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
   };
 }
 
-export const napText = fullAddress;
+export function faqSchema(items: Faq[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1") },
+    })),
+  };
+}
+
+export function articleSchema({
+  headline,
+  description,
+  path,
+  locale,
+  datePublished,
+  dateModified,
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  locale: Locale;
+  datePublished: string;
+  dateModified: string;
+}) {
+  const url = absoluteUrl(lp(locale, path));
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    inLanguage: locale === "fr" ? "fr-CA" : "en-CA",
+    datePublished,
+    dateModified,
+    mainEntityOfPage: url,
+    url,
+    author: { "@type": "Organization", name: site.name, url: absoluteUrl("/") },
+    publisher: { "@type": "Organization", name: site.name, url: absoluteUrl("/"), logo: { "@type": "ImageObject", url: absoluteUrl("/brand/suntech-logo.png") } },
+  };
+}
+
+export function itemListSchema(name: string, items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      url: absoluteUrl(it.path),
+    })),
+  };
+}

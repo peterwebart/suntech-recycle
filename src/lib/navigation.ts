@@ -1,74 +1,104 @@
-import { getServices } from "@/data/services";
+import {
+  SERVICES,
+  SERVICE_GROUPS,
+  MATERIALS,
+  INDUSTRIES,
+  LOCATIONS,
+  HEADLINE_MARKETS,
+  published,
+  type ServiceGroup,
+} from "@/content/registry";
 import { getDictionary } from "@/i18n/dictionaries";
 import { lp, type Locale } from "@/i18n/config";
 
-export type MenuEntry = { label: string; href: string; description?: string };
+export type NavLink = { label: string; href: string };
+export type NavColumn = { title?: string; links: NavLink[] };
+export type NavMenu = {
+  kind: "menu";
+  id: string;
+  label: string;
+  href: string;
+  intro?: string;
+  columns: NavColumn[];
+  footer: NavLink;
+};
+export type NavItem = NavMenu | { kind: "link"; id: string; label: string; href: string };
 
-export type MainNavItem =
-  | { kind: "link"; label: string; href: string }
-  | {
-      kind: "menu";
-      label: string;
-      href: string;
-      columnTitle: string;
-      featured: { title: string; body: string; href: string; cta: string };
-      items: MenuEntry[];
-    };
-
-export function getMainNav(locale: Locale): MainNavItem[] {
+/** Built on the server and passed to the client header as plain data. */
+export function getMainNav(locale: Locale): NavItem[] {
   const t = getDictionary(locale);
   const n = t.nav;
-  const countryLabels =
-    locale === "fr"
-      ? { ca: "Canada", us: "États-Unis" }
-      : { ca: "Canada", us: "United States" };
-
-  const serviceAreaItems: MenuEntry[] = [
-    { label: countryLabels.ca, href: lp(locale, "/locations/canada"), description: n.areaAllCanada },
-    { label: countryLabels.us, href: lp(locale, "/locations/united-states"), description: n.areaAllUs },
-    { label: "Montréal", href: lp(locale, "/locations/montreal"), description: n.regionIslandMontreal },
-    { label: "Laval", href: lp(locale, "/locations/laval"), description: n.regionNorthShore },
-    { label: "Longueuil", href: lp(locale, "/locations/longueuil"), description: n.regionSouthShoreFacility },
-    { label: "Toronto", href: lp(locale, "/locations/toronto"), description: n.regionOntario },
-    { label: "Vancouver", href: lp(locale, "/locations/vancouver"), description: n.regionBC },
-    { label: "New York", href: lp(locale, "/locations/new-york"), description: n.regionUS },
-  ];
+  const svc = published(SERVICES);
+  const groups: ServiceGroup[] = ["recycling", "security", "scrap"];
+  const mats = published(MATERIALS);
+  const half = Math.ceil(mats.length / 2);
+  const provinces = LOCATIONS.filter((l) => l.kind === "province" && l.status === "published");
+  const markets = HEADLINE_MARKETS.map((slug) => LOCATIONS.find((l) => l.slug === slug)!).filter(Boolean);
 
   return [
     {
       kind: "menu",
+      id: "services",
       label: n.services,
       href: lp(locale, "/services"),
-      columnTitle: n.servicesColumn,
-      featured: {
-        title: n.servicesFeaturedTitle,
-        body: n.servicesFeaturedBody,
-        href: lp(locale, "/services"),
-        cta: n.servicesFeaturedCta,
-      },
-      items: getServices(locale).map((s) => ({
-        label: s.shortName,
-        href: lp(locale, `/services/${s.slug}`),
-        description: s.summary,
+      columns: groups.map((g) => ({
+        title: SERVICE_GROUPS[g][locale],
+        links: svc.filter((s) => s.group === g).map((s) => ({ label: s.label[locale], href: lp(locale, `/services/${s.slug}`) })),
       })),
+      footer: { label: n.allServices, href: lp(locale, "/services") },
     },
     {
       kind: "menu",
-      label: n.serviceAreas,
-      href: lp(locale, "/locations"),
-      columnTitle: n.areasColumn,
-      featured: {
-        title: n.areasFeaturedTitle,
-        body: n.areasFeaturedBody,
-        href: lp(locale, "/locations"),
-        cta: n.areasFeaturedCta,
-      },
-      items: serviceAreaItems,
+      id: "scrap",
+      label: n.scrap,
+      href: lp(locale, "/materials"),
+      intro: n.scrapIntro,
+      columns: [mats.slice(0, half), mats.slice(half)].map((list) => ({
+        links: list.map((m) => ({ label: m.label[locale], href: lp(locale, `/materials/${m.slug}`) })),
+      })),
+      footer: { label: n.allMaterials, href: lp(locale, "/materials") },
     },
-    { kind: "link", label: n.r2v3Certified, href: lp(locale, "/r2v3-certification") },
-    { kind: "link", label: n.about, href: lp(locale, "/about") },
-    { kind: "link", label: n.contact, href: lp(locale, "/contact") },
+    {
+      kind: "menu",
+      id: "industries",
+      label: n.industries,
+      href: lp(locale, "/industries"),
+      columns: [
+        {
+          links: published(INDUSTRIES).map((i) => ({ label: i.label[locale], href: lp(locale, `/industries/${i.slug}`) })),
+        },
+      ],
+      footer: { label: n.allIndustries, href: lp(locale, "/industries") },
+    },
+    {
+      kind: "menu",
+      id: "locations",
+      label: n.locations,
+      href: lp(locale, "/locations"),
+      columns: [
+        { title: n.markets, links: markets.map((m) => ({ label: m.label[locale], href: lp(locale, `/locations/${m.slug}`) })) },
+        { title: n.provinces, links: provinces.map((p) => ({ label: p.label[locale], href: lp(locale, `/locations/${p.slug}`) })) },
+      ],
+      footer: { label: n.allLocations, href: lp(locale, "/locations") },
+    },
+    { kind: "link", id: "certifications", label: n.certifications, href: lp(locale, "/certifications") },
+    {
+      kind: "menu",
+      id: "company",
+      label: n.company,
+      href: lp(locale, "/about"),
+      columns: [
+        {
+          links: [
+            { label: n.about, href: lp(locale, "/about") },
+            { label: n.community, href: lp(locale, "/community-impact") },
+            { label: "FAQ", href: lp(locale, "/faqs") },
+            { label: "Guides", href: lp(locale, "/guides") },
+            { label: n.contact, href: lp(locale, "/contact") },
+          ],
+        },
+      ],
+      footer: { label: t.common.requestCollection, href: lp(locale, "/collection") },
+    },
   ];
 }
-
-export const mainNav: MainNavItem[] = getMainNav("en");

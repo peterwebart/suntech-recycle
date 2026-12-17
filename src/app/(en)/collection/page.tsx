@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
+import { sitePageMeta } from "@/lib/pageMeta";
 import { CollectionContent } from "@/views/CollectionView";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Request a Free Business Collection | SunTech Recycle",
-  description:
-    "Book a free, R2v3 certified electronics collection for your business. Computers, servers, monitors and IT assets collected with sealed transport, secure data destruction and a serialized certificate. Free on-site collection across Greater Montréal; secure service across Canada and the USA.",
-  path: "/collection",
-  locale: "en",
-});
+export const revalidate = 600;
 
-export default function CollectionPage() {
+export function generateMetadata(): Promise<Metadata> {
+  return sitePageMeta("collection-page", "en", "/collection");
+}
+
+export default function Page() {
   return <CollectionContent locale="en" />;
 }

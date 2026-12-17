@@ -3,10 +3,13 @@ import { buildMetadata } from "@/lib/seo";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LocationsIndexContent } from "@/views/LocationsIndexView";
 
-const t = getDictionary("fr");
+export const revalidate = 600;
+
+const t = getDictionary("fr").locationsIndex;
+
 export const metadata: Metadata = buildMetadata({
-  title: t.locationsIndex.metaTitle,
-  description: t.locationsIndex.metaDescription,
+  title: t.metaTitle,
+  description: t.metaDescription,
   path: "/locations",
   locale: "fr",
 });

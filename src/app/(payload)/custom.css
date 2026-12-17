@@ -1,0 +1,17 @@
+/* Suntech brand accents in the admin. */
+:root {
+  --suntech-green: #3a6b06;
+  --suntech-green-dark: #2e5605;
+}
+.btn--style-primary,
+.btn--style-primary:focus-visible {
+  background-color: var(--suntech-green);
+  color: #fff;
+}
+.btn--style-primary:hover:not(:disabled) {
+  background-color: var(--suntech-green-dark);
+}
+.login__brand img,
+.template-minimal .login__brand img {
+  max-width: 240px;
+}

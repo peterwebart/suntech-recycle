@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
+import { sitePageMeta } from "@/lib/pageMeta";
 import { ContactContent } from "@/views/ContactView";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Contact SunTech Recycle | Free Corporate Recycling Quote",
-  description:
-    "Contact SunTech Recycle in Longueuil for R2v3 certified electronics recycling, secure data destruction and ITAD. Request a collection, a recycling assessment or a secure destruction quote across Greater Montréal.",
-  path: "/contact",
-  locale: "en",
-});
+export const revalidate = 600;
 
-export default function ContactPage() {
+export function generateMetadata(): Promise<Metadata> {
+  return sitePageMeta("contact", "en", "/contact");
+}
+
+export default function Page() {
   return <ContactContent locale="en" />;
 }

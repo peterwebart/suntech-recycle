@@ -1,36 +1,31 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
-import { serviceSlugs } from "@/data/services";
-import { locationSlugs } from "@/data/locations";
+import { sitePaths } from "@/lib/sitePaths";
+import { getGuides } from "@/content/source";
 import { locales, lp } from "@/i18n/config";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const staticPaths = [
-    "/",
-    "/services",
-    "/locations",
-    "/collection",
-    "/about",
-    "/r2v3-certification",
-    "/contact",
-    "/community-impact",
-  ];
-  const servicePaths = serviceSlugs.map((s) => `/services/${s}`);
-  const locationPaths = locationSlugs.map((l) => `/locations/${l}`);
-  const paths = [...staticPaths, ...servicePaths, ...locationPaths];
+export const revalidate = 3600;
 
-  // Emit one entry per locale, each carrying hreflang alternates for both locales.
-  return paths.flatMap((path) =>
+/**
+ * Every published, indexable page in both languages, each entry carrying
+ * hreflang alternates. Drafts, thank-you pages, the admin and API routes are
+ * excluded.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const lastModified = new Date();
+  const guides = await getGuides();
+  return sitePaths(guides.map((g) => g.slug)).flatMap(([path, priority]) =>
     locales.map((loc) => ({
       url: absoluteUrl(lp(loc, path)),
-      lastModified: now,
+      lastModified,
       changeFrequency: "monthly" as const,
-      priority: path === "/" ? 1 : 0.7,
+      priority,
       alternates: {
-        languages: Object.fromEntries(
-          locales.map((l) => [l, absoluteUrl(lp(l, path))]),
-        ),
+        languages: {
+          "en-CA": absoluteUrl(lp("en", path)),
+          "fr-CA": absoluteUrl(lp("fr", path)),
+          "x-default": absoluteUrl(lp("en", path)),
+        },
       },
     })),
   );

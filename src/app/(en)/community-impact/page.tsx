@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
-import { getDictionary } from "@/i18n/dictionaries";
-import { CommunityImpactContent } from "@/views/CommunityImpactView";
+import { sitePageMeta } from "@/lib/pageMeta";
+import { CommunityContent } from "@/views/CommunityView";
 
-const t = getDictionary("en");
-export const metadata: Metadata = buildMetadata({
-  title: t.communityPage.metaTitle,
-  description: t.communityPage.metaDescription,
-  path: "/community-impact",
-  locale: "en",
-  image: "/images/suntech-community-team.jpg",
-});
+export const revalidate = 600;
 
-export default function CommunityImpactPage() {
-  return <CommunityImpactContent locale="en" />;
+export function generateMetadata(): Promise<Metadata> {
+  return sitePageMeta("community", "en", "/community-impact");
+}
+
+export default function Page() {
+  return <CommunityContent locale="en" />;
 }
